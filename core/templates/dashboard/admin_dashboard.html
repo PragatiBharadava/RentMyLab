@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block page_title %}Admin Triage Center{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-1"><i class="bi bi-clipboard-check me-2 text-primary"></i>Admin Triage Center</h5>
+        <p class="text-muted small mb-0">Review and authorize pending student reservation requests.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'manage_equipment' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3"><i class="bi bi-layers me-1"></i> Manage Inventory</a>
+        <a href="/admin/" class="btn btn-dark btn-sm rounded-pill px-3"><i class="bi bi-database me-1"></i> Django Root Admin</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+    <div class="card-header bg-white py-3 px-4 border-bottom border-slate-200 d-flex align-items-center gap-3">
+        <div class="stat-icon amber">
+            <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div>
+            <h5 class="fw-bold mb-0">Pending Approvals (Tier 2 Equipment)</h5>
+        </div>
+    </div>
+    <div class="table-responsive px-3 pb-3">
+        <table class="table align-middle table-hover mb-0">
+            <thead class="table-light sticky-top">
+                <tr>
+                    <th class="py-3">Student Requester</th>
+                    <th class="py-3">Target Equipment</th>
+                    <th class="py-3">Time Slot Requested</th>
+                    <th class="py-3">Security Tier</th>
+                    <th class="py-3 text-end">Triage Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in pending_bookings %}
+                <tr>
+                    <td>
+                        <span class="fw-semibold text-dark">{{ b.student.username }}</span><br>
+                        <span class="badge bg-secondary-subtle text-secondary rounded-pill small">{{ b.student.department|default:"General Engineering" }}</span>
+                    </td>
+                    <td class="fw-semibold">{{ b.equipment.name }}</td>
+                    <td><i class="bi bi-calendar me-1 text-muted"></i>{{ b.booking_date }}<br><small class="text-muted">{{ b.start_time|time:"H:i" }} - {{ b.end_time|time:"H:i" }}</small></td>
+                    <td><span class="badge badge-status warning">Tier 2 Restricted</span></td>
+                    <td class="text-end">
+                        <a href="{% url 'update_status' b.id 'APPROVED' %}" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm me-1"><i class="bi bi-check2 me-1"></i>Approve</a>
+                        <a href="{% url 'update_status' b.id 'REJECTED' %}" class="btn btn-outline-danger btn-sm rounded-pill px-3"><i class="bi bi-x"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5">
+                        <i class="bi bi-check2-all text-success" style="font-size: 2.5rem;"></i>
+                        <h5 class="fw-bold mt-3 mb-1">All Caught Up!</h5>
+                        <p class="text-muted small mb-0">All pending requests cleared! No action required.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+    <div class="card-header bg-white py-3 px-4 border-bottom border-slate-200 d-flex align-items-center gap-3">
+        <div class="stat-icon green">
+            <i class="bi bi-play-fill"></i>
+        </div>
+        <div>
+            <h5 class="fw-bold mb-0">Active & Approved Bookings</h5>
+        </div>
+    </div>
+    <div class="table-responsive px-3 pb-3">
+        <table class="table align-middle table-hover mb-0">
+            <thead class="table-light sticky-top">
+                <tr>
+                    <th class="py-3">Student Requester</th>
+                    <th class="py-3">Target Equipment</th>
+                    <th class="py-3">Time Slot</th>
+                    <th class="py-3 text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in active_bookings %}
+                <tr>
+                    <td>
+                        <span class="fw-semibold text-dark">{{ b.student.username }}</span><br>
+                        <span class="badge bg-secondary-subtle text-secondary rounded-pill small">{{ b.student.department|default:"General Engineering" }}</span>
+                    </td>
+                    <td class="fw-semibold">{{ b.equipment.name }}</td>
+                    <td><i class="bi bi-calendar me-1 text-muted"></i>{{ b.booking_date }}<br><small class="text-muted">{{ b.start_time|time:"H:i" }} - {{ b.end_time|time:"H:i" }}</small></td>
+                    <td class="text-end">
+                        <a href="{% url 'update_status' b.id 'COMPLETED' %}" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm"><i class="bi bi-check-circle me-1"></i>Mark Completed</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-5">
+                        <i class="bi bi-inbox text-muted" style="font-size: 2.5rem;"></i>
+                        <h5 class="fw-bold mt-3 mb-1">No Active Bookings</h5>
+                        <p class="text-muted small mb-0">There are currently no active bookings.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

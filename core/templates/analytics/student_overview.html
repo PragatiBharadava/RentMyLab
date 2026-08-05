@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block page_title %}My Analytics & AI Recommendations{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Total Reservations</div>
+                <h2 class="fw-bold mb-0 mt-1">{{ total }}</h2>
+                <div class="small text-primary mt-1">My History</div>
+            </div>
+            <div class="stat-icon blue"><i class="bi bi-calendar-check"></i></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Completed Sessions</div>
+                <h2 class="fw-bold text-success mb-0 mt-1">{{ completed }}</h2>
+                <div class="small text-success mt-1">Lab Hours Logged</div>
+            </div>
+            <div class="stat-icon green"><i class="bi bi-check-circle"></i></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Pending Approval</div>
+                <h2 class="fw-bold text-warning mb-0 mt-1">{{ pending }}</h2>
+                <div class="small text-warning mt-1">Awaiting Admin</div>
+            </div>
+            <div class="stat-icon amber"><i class="bi bi-hourglass-split"></i></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Cancelled</div>
+                <h2 class="fw-bold text-muted mb-0 mt-1">{{ cancelled }}</h2>
+                <div class="small text-muted mt-1">Withdrawn</div>
+            </div>
+            <div class="stat-icon purple"><i class="bi bi-x-circle"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Graphical Analysis Section -->
+<div class="card border-0 shadow-sm rounded-2 mb-4" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+    <div class="card-header bg-white py-3 px-4 border-bottom border-slate-200">
+        <h5 class="fw-bold mb-0"><i class="bi bi-pie-chart text-primary me-2"></i>My Booking Analysis</h5>
+    </div>
+    <div class="card-body p-4 text-center">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-4">
+                {% if total > 0 %}
+                    <canvas id="statusChart" width="250" height="250"></canvas>
+                {% else %}
+                    <p class="text-muted mt-3">You have no bookings yet. Graphical analysis will appear here once you make your first reservation.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        {% if total > 0 %}
+        var ctx = document.getElementById('statusChart').getContext('2d');
+        var statusChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed', 'Pending', 'Cancelled'],
+                datasets: [{
+                    data: [{{ completed }}, {{ pending }}, {{ cancelled }}],
+                    backgroundColor: ['#10b981', '#f59e0b', '#64748b'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+        {% endif %}
+    });
+</script>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+    <div class="card-header bg-white py-3 px-4 border-bottom border-slate-200">
+        <h5 class="fw-bold mb-0"><i class="bi bi-stars text-primary me-2"></i>CampusLab Smart Recommendations</h5>
+    </div>
+    <div class="card-body p-4">
+        <p class="text-muted small mb-4">Our explainable algorithm evaluates department relevance, free slots, low crowd hours, and lab equipment quality to match your profile.</p>
+
+        <div class="row g-4">
+            {% for item in suggestions %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden" style="border: 1px solid #cbd5e1!important;">
+                        <div class="position-relative lab-card-img-wrapper" style="height: 120px; background: #f8fafc;">
+                            <div class="lab-card-bg w-100 h-100" style="background-image: url('{{ item.lab.image_url|default:"https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80" }}'); background-size: cover; background-position: center;"></div>
+                            <div class="lab-card-overlay position-absolute top-0 start-0 w-100 h-100 p-3 d-flex flex-column justify-content-between" style="background: rgba(0,0,0,0.4);">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <span class="college-chip badge bg-white text-dark shadow-sm rounded-pill fw-bold border" style="border-color: #cbd5e1!important;">
+                                        {{ item.lab.college.code }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex align-items-center mb-1">
+                                <h5 class="fw-bold text-dark mb-0">{{ item.lab.name }}</h5>
+                                <span class="pulse-dot pulse-active ms-2"></span>
+                            </div>
+                            <div class="small text-muted mb-3"><i class="bi bi-geo-alt"></i> {{ item.lab.location }}</div>
+                            
+                            <div class="bg-light p-3 rounded-4 mb-4 border" style="border-color: #e2e8f0!important;">
+                                <div class="fw-semibold text-dark small mb-2">Score Breakdown:</div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for tag in item.breakdown %}
+                                        <span class="badge {% if tag.type == 'positive' %}bg-primary-subtle text-primary{% else %}bg-danger-subtle text-danger{% endif %} rounded-pill" style="font-size:0.75rem;">
+                                            {{ tag.factor }} ({{ tag.points }})
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="mt-auto d-flex justify-content-between align-items-center border-top pt-3 border-slate-200">
+                                <span class="small fw-semibold text-muted"><i class="bi bi-clock me-1 text-primary"></i> {{ item.suggested_slot }}</span>
+                                <a href="{% url 'lab_detail' item.lab.id %}" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm">View Lab</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center py-5">
+                    <i class="bi bi-emoji-frown text-muted mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="fw-bold text-dark">No Recommendations</h5>
+                    <p class="text-muted small">No lab recommendations available right now.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

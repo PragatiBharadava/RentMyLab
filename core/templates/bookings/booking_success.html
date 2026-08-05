@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Booking Confirmed{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <!-- Stepper Visual -->
+        <div class="d-flex justify-content-center mb-4">
+            <div class="d-flex align-items-center text-muted small fw-bold">
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-secondary rounded-circle me-2">1</span> Select Resource
+                </div>
+                <i class="bi bi-arrow-right mx-3 text-slate-300"></i>
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-secondary rounded-circle me-2">2</span> Choose Time
+                </div>
+                <i class="bi bi-arrow-right mx-3 text-slate-300"></i>
+                <div class="d-flex align-items-center text-success">
+                    <span class="badge bg-success rounded-circle me-2">3</span> Confirm
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-2 p-4 text-center" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+            <div class="mb-4">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+            </div>
+            <h5 class="fw-bold mb-2">Reservation Submitted!</h5>
+            <p class="text-muted mb-4">Your booking reference is <strong>#{{ booking.id }}</strong>.</p>
+            
+            <div class="bg-light p-3 rounded-3 text-start mb-4">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Resource:</span>
+                    <span class="fw-bold">{% if booking.equipment %}{{ booking.equipment.name }}{% else %}{{ booking.laboratory.name }}{% endif %}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Date & Time:</span>
+                    <span class="fw-bold">{{ booking.booking_date }} ({{ booking.start_time|time:"H:i" }} - {{ booking.end_time|time:"H:i" }})</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Status:</span>
+                    <span class="badge-status {{ booking.status|lower }}">{{ booking.status }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted small">Total Cost:</span>
+                    <span class="fw-bold text-primary fs-5">₹{{ booking.total_cost }}</span>
+                </div>
+            </div>
+
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center mt-2">
+                {% if booking.total_cost > 0 and booking.payment_status == 'PENDING' %}
+                    <a href="{% url 'payment_checkout' booking.id %}" class="btn btn-primary rounded px-4 fw-semibold">
+                        <i class="bi bi-credit-card me-2"></i>Pay Now
+                    </a>
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary rounded px-4 fw-semibold">
+                        Pay Later
+                    </a>
+                {% else %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-primary rounded px-4 fw-semibold">
+                        Go to Dashboard
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Reserve Lab Slot{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Stepper Visual -->
+        <div class="d-flex justify-content-center mb-4">
+            <div class="d-flex align-items-center text-muted small fw-bold">
+                <div class="d-flex align-items-center text-primary">
+                    <span class="badge bg-primary rounded-circle me-2">1</span> Select Resource
+                </div>
+                <i class="bi bi-arrow-right mx-3 text-slate-300"></i>
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-secondary rounded-circle me-2">2</span> Choose Time
+                </div>
+                <i class="bi bi-arrow-right mx-3 text-slate-300"></i>
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-secondary rounded-circle me-2">3</span> Confirm
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+            <div class="d-flex align-items-center gap-3 mb-4 border-bottom pb-4">
+                <div class="stat-icon blue"><i class="bi bi-calendar2-plus"></i></div>
+                <div>
+                    <h5 class="fw-extrabold mb-1">Laboratory Reservation Form</h5>
+                    <p class="text-muted small mb-0">Directly book laboratory slots for practicals, research, or academic projects.</p>
+                </div>
+            </div>
+
+            {% if preselected_lab %}
+                <div class="alert alert-primary border-0 rounded-4 mb-4 d-flex align-items-center gap-3 shadow-sm">
+                    <i class="bi bi-info-circle-fill fs-4 text-primary"></i>
+                    <div>
+                        <div class="fw-bold">Preselected Laboratory: {{ preselected_lab.name }}</div>
+                        <div class="small text-muted">{{ preselected_lab.department }} &bull; {{ preselected_lab.college.name|default:"College" }}</div>
+                    </div>
+                </div>
+            {% elif preselected_eq %}
+                <div class="alert alert-info border-0 rounded-4 mb-4 d-flex align-items-center gap-3 shadow-sm">
+                    <i class="bi bi-info-circle-fill fs-4 text-info"></i>
+                    <div>
+                        <div class="fw-bold">Preselected Equipment: {{ preselected_eq.name }}</div>
+                        <div class="small text-muted">{{ preselected_eq.laboratory.name }} &bull; {{ preselected_eq.laboratory.college.name|default:"College" }}</div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <!-- Resource Section -->
+                {% if preselected_eq %}
+                    <div class="d-none">
+                        {{ form.laboratory }}
+                        {{ form.equipment }}
+                    </div>
+                {% elif preselected_lab %}
+                    <div class="bg-light rounded-4 p-4 mb-4 border" style="border-color: #cbd5e1!important;">
+                        <h6 class="fw-bold mb-3 text-dark"><i class="bi bi-box me-2"></i>Resource Selection</h6>
+                        <div class="row g-3">
+                            <div class="d-none">
+                                {{ form.laboratory }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold text-dark">Specific Equipment in {{ preselected_lab.name }} <span class="text-muted small">(Optional)</span></label>
+                                {{ form.equipment }}
+                                {% if form.equipment.errors %}<div class="text-danger small mt-1">{{ form.equipment.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="bg-light rounded-4 p-4 mb-4 border" style="border-color: #cbd5e1!important;">
+                        <h6 class="fw-bold mb-3 text-dark"><i class="bi bi-box me-2"></i>Resource Selection</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold text-dark">Select Laboratory <span class="text-danger">*</span></label>
+                                {{ form.laboratory }}
+                                {% if form.laboratory.errors %}<div class="text-danger small mt-1">{{ form.laboratory.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold text-dark">Specific Equipment <span class="text-muted small">(Optional)</span></label>
+                                {{ form.equipment }}
+                                {% if form.equipment.errors %}<div class="text-danger small mt-1">{{ form.equipment.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Timing Section -->
+                <div class="bg-light rounded-4 p-4 mb-4 border" style="border-color: #cbd5e1!important;">
+                    <h6 class="fw-bold mb-3 text-dark"><i class="bi bi-clock me-2"></i>Date & Time</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold text-dark">Booking Date</label>
+                            {{ form.booking_date }}
+                            {% if form.booking_date.errors %}<div class="text-danger small mt-1">{{ form.booking_date.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold text-dark">Start Time</label>
+                            {{ form.start_time }}
+                            {% if form.start_time.errors %}<div class="text-danger small mt-1">{{ form.start_time.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold text-dark">End Time</label>
+                            {{ form.end_time }}
+                            {% if form.end_time.errors %}<div class="text-danger small mt-1">{{ form.end_time.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Details Section -->
+                <div class="bg-light rounded-4 p-4 mb-4 border" style="border-color: #cbd5e1!important;">
+                    <h6 class="fw-bold mb-3 text-dark"><i class="bi bi-card-text me-2"></i>Booking Details</h6>
+                    <div class="col-12 mb-3">
+                        <label class="form-label fw-semibold text-dark">Purpose of Booking</label>
+                        {{ form.purpose }}
+                        {% if form.purpose.errors %}<div class="text-danger small mt-1">{{ form.purpose.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Cost Summary Section -->
+                <div class="bg-white rounded-4 p-4 mb-4 border shadow-sm" style="border-color: #cbd5e1!important;">
+                    <h6 class="fw-bold mb-3 text-dark"><i class="bi bi-currency-rupee me-2"></i>Estimated Cost</h6>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="text-muted small">
+                            <span id="cost-breakdown">Select resource and time to see cost breakdown.</span>
+                        </div>
+                        <div class="fs-4 fw-bold text-success">
+                            ₹<span id="total-cost">0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 d-flex gap-3 justify-content-end border-top pt-4">
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-4 fw-bold">Cancel</a>
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold shadow-sm">Submit Booking Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const labSelect = document.getElementById('id_laboratory');
+    const eqSelect = document.getElementById('id_equipment');
+    const preselectedEqId = "{{ preselected_eq.id|default:'' }}";
+
+    let equipmentData = [];
+    let currentLabRate = 0;
+
+    function fetchAndFilterEquipment(labId, selectedEqId) {
+        if (!labId) {
+            eqSelect.innerHTML = '<option value="">-- Entire Lab (No Specific Equipment) --</option>';
+            equipmentData = [];
+            currentLabRate = 0;
+            calculateCost();
+            return;
+        }
+
+        fetch('/api/lab-equipment/' + labId + '/')
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                equipmentData = data.equipment || [];
+                currentLabRate = parseFloat(data.lab_hourly_rate) || 0;
+                
+                var optionsHtml = '<option value="">-- Entire Lab (No Specific Equipment) --</option>';
+                equipmentData.forEach(function(eq) {
+                    var isSelected = (selectedEqId && selectedEqId.toString() === eq.id.toString()) ? 'selected' : '';
+                    optionsHtml += '<option value="' + eq.id + '" ' + isSelected + '>' + eq.name + ' (' + eq.category + ') - ₹' + eq.hourly_rate + '/hr</option>';
+                });
+                eqSelect.innerHTML = optionsHtml;
+                calculateCost();
+            })
+            .catch(function(err) {
+                console.error("Error fetching lab equipment:", err);
+            });
+    }
+
+    function calculateCost() {
+        const startTime = document.getElementById('id_start_time').value;
+        const endTime = document.getElementById('id_end_time').value;
+        const breakdownEl = document.getElementById('cost-breakdown');
+        const totalCostEl = document.getElementById('total-cost');
+        
+        if (!startTime || !endTime) {
+            breakdownEl.textContent = 'Select start and end time to see cost breakdown.';
+            totalCostEl.textContent = '0.00';
+            return;
+        }
+        
+        // Parse time HH:MM
+        let [sh, sm] = startTime.split(':').map(Number);
+        let [eh, em] = endTime.split(':').map(Number);
+        let duration = (eh - sh) + (em - sm) / 60.0;
+        if (duration < 0) duration += 24;
+        
+        if (duration === 0) {
+            breakdownEl.textContent = 'Invalid duration (0 hours).';
+            totalCostEl.textContent = '0.00';
+            return;
+        }
+
+        let eqRate = 0;
+        let selectedEqName = 'Entire Lab';
+        if (eqSelect && eqSelect.value) {
+            const eq = equipmentData.find(e => e.id.toString() === eqSelect.value);
+            if (eq) {
+                eqRate = parseFloat(eq.hourly_rate) || 0;
+                selectedEqName = eq.name;
+            }
+        }
+        
+        const ratePerHour = currentLabRate + eqRate;
+        const total = ratePerHour * duration;
+        
+        breakdownEl.innerHTML = `<strong>${selectedEqName}</strong> <br> ₹${currentLabRate.toFixed(2)}/hr (Lab) + ₹${eqRate.toFixed(2)}/hr (Eq) <br> Total Rate: ₹${ratePerHour.toFixed(2)}/hr &times; ${duration.toFixed(2)} hours`;
+        totalCostEl.textContent = total.toFixed(2);
+    }
+
+    if (labSelect && eqSelect) {
+        labSelect.addEventListener('change', function() {
+            fetchAndFilterEquipment(this.value, null);
+        });
+
+        eqSelect.addEventListener('change', calculateCost);
+
+        // Trigger initial filtering if lab is preselected
+        if (labSelect.value) {
+            var initialEqVal = eqSelect.value || preselectedEqId;
+            fetchAndFilterEquipment(labSelect.value, initialEqVal);
+        }
+    }
+    
+    // Add event listeners for time fields
+    document.getElementById('id_start_time').addEventListener('change', calculateCost);
+    document.getElementById('id_end_time').addEventListener('change', calculateCost);
+});
+</script>
+{% endblock %}

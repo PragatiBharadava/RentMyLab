@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Platform & College Predictive Analytics{% endblock %}
+
+{% block content %}
+<!-- Filter Header -->
+<div class="card border-0 shadow-sm rounded-4 mb-4" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+    <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h5 class="fw-extrabold mb-1 text-dark"><i class="bi bi-graph-up-arrow text-primary me-2"></i>Multi-College Resource Analytics</h5>
+            <p class="text-muted mb-0 small">Real-time usage metrics, predictive maintenance, and cancellation risk modeling.</p>
+        </div>
+        <div>
+            <form method="get" class="d-flex align-items-center gap-2">
+                <select name="college" class="form-select rounded-pill fw-semibold text-dark shadow-sm" onchange="this.form.submit()">
+                    <option value="">All Colleges Overview</option>
+                    {% for c in colleges %}
+                        <option value="{{ c.id }}" {% if selected_college == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Metrics Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 stat-card" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="text-muted small fw-bold text-uppercase">Total Bookings</div>
+                <div class="stat-icon blue" style="width: 40px; height: 40px; font-size: 1.25rem;"><i class="bi bi-journal-check"></i></div>
+            </div>
+            <h3 class="fw-extrabold mb-0 mt-1 text-dark">{{ total_bookings }}</h3>
+            <div class="small text-success fw-semibold mt-2"><i class="bi bi-check-circle-fill me-1"></i> {{ completed }} Completed</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 stat-card" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="text-muted small fw-bold text-uppercase">Currently Available</div>
+                <div class="stat-icon green" style="width: 40px; height: 40px; font-size: 1.25rem;"><i class="bi bi-check-lg"></i></div>
+            </div>
+            <h3 class="fw-extrabold text-success mb-0 mt-1">{{ available_eq }}</h3>
+            <div class="small text-muted fw-semibold mt-2">Ready for student booking</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 stat-card" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="text-muted small fw-bold text-uppercase">In Active Use</div>
+                <div class="stat-icon blue" style="width: 40px; height: 40px; font-size: 1.25rem;"><i class="bi bi-activity"></i></div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <h3 class="fw-extrabold text-primary mb-0 mt-1">{{ in_use_eq }}</h3>
+                <span class="pulse-dot pulse-active mt-1"></span>
+            </div>
+            <div class="small text-info fw-semibold mt-2">Ongoing sessions</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 stat-card" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="text-muted small fw-bold text-uppercase">In Maintenance</div>
+                <div class="stat-icon amber" style="width: 40px; height: 40px; font-size: 1.25rem;"><i class="bi bi-wrench"></i></div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <h3 class="fw-extrabold text-danger mb-0 mt-1">{{ maintenance_eq }}</h3>
+                {% if maintenance_eq and maintenance_eq|add:"0" > 0 %}<span class="pulse-dot pulse-warning mt-1"></span>{% endif %}
+            </div>
+            <div class="small text-danger fw-semibold mt-2">Offline assets</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+            <h5 class="fw-bold text-dark mb-4"><i class="bi bi-clock-history text-primary me-2"></i>Peak Booking Hours Distribution</h5>
+            <div style="height: 300px; width: 100%;">
+                <canvas id="peakHoursChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+            <h5 class="fw-bold text-dark mb-4"><i class="bi bi-pie-chart text-primary me-2"></i>Department Usage</h5>
+            <div style="height: 300px; width: 100%;" class="d-flex align-items-center justify-content-center">
+                <canvas id="deptChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Predictive Models Section -->
+<div class="row g-4 mb-4">
+    <!-- Predictive Maintenance RUL -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+            <div style="height: 3px; background: linear-gradient(90deg, #b91c1c, #ef4444);"></div>
+            <div class="card-header bg-white py-3 px-4 border-bottom border-slate-200 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-cpu text-danger me-2"></i>Predictive Maintenance (RUL)</h6>
+                <span class="badge bg-danger-subtle text-danger rounded-pill">Linear Regression ML</span>
+            </div>
+            <div class="table-responsive px-3 pb-3 pt-2">
+                <table class="table align-middle table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-muted small fw-semibold text-uppercase">Equipment</th>
+                            <th class="text-muted small fw-semibold text-uppercase">Lab</th>
+                            <th class="text-muted small fw-semibold text-uppercase">Predicted RUL</th>
+                            <th class="text-muted small fw-semibold text-uppercase">Risk Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in rul_alerts %}
+                            <tr>
+                                <td class="fw-bold text-dark">{{ alert.equipment }}</td>
+                                <td class="text-muted">{{ alert.lab }}</td>
+                                <td><span class="fw-semibold text-dark">{{ alert.rul_hours }} Hours</span></td>
+                                <td><span class="badge-status {{ alert.status|lower }} rounded-pill">{{ alert.status }}</span></td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    <i class="bi bi-check-circle text-success mb-2 fs-4"></i><br>
+                                    All equipment operating within safe lifecycle margins.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancellation Risk Predictor -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+            <div style="height: 3px; background: linear-gradient(90deg, #f59e0b, #fbbf24);"></div>
+            <div class="card-header bg-white py-3 px-4 border-bottom border-slate-200 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-exclamation-diamond text-warning me-2"></i>ML Cancellation Risk</h6>
+                <span class="badge bg-warning-subtle text-warning rounded-pill">Logistic Classifier</span>
+            </div>
+            <div class="table-responsive px-3 pb-3 pt-2">
+                <table class="table align-middle table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-muted small fw-semibold text-uppercase">Student</th>
+                            <th class="text-muted small fw-semibold text-uppercase">Equipment</th>
+                            <th class="text-muted small fw-semibold text-uppercase">Cancellation Risk</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for risk in cancellation_alerts %}
+                            <tr>
+                                <td class="fw-semibold text-dark">{{ risk.student }}</td>
+                                <td class="text-muted">{{ risk.equipment }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress flex-fill rounded-pill" style="height: 6px;">
+                                            <div class="progress-bar bg-danger" style="width: {{ risk.risk }}%;"></div>
+                                        </div>
+                                        <span class="fw-bold text-danger small">{{ risk.risk }}%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">
+                                    <i class="bi bi-shield-check text-success mb-2 fs-4"></i><br>
+                                    Low cancellation risk detected across pending queue.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Peak Hours Chart
+    const ctxPeak = document.getElementById('peakHoursChart').getContext('2d');
+    new Chart(ctxPeak, {
+        type: 'bar',
+        data: {
+            labels: {{ peak_hours_labels|safe }},
+            datasets: [{
+                label: 'Completed Bookings Count',
+                data: {{ peak_hours_data|safe }},
+                backgroundColor: '#3b82f6',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // Department Usage Chart
+    const ctxDept = document.getElementById('deptChart').getContext('2d');
+    new Chart(ctxDept, {
+        type: 'doughnut',
+        data: {
+            labels: {{ dept_labels|safe }},
+            datasets: [{
+                data: {{ dept_data|safe }},
+                backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#64748b']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+</script>
+{% endblock %}

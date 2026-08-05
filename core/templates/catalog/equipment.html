@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Equipment Inventory Catalog{% endblock %}
+
+{% block content %}
+<!-- Page Header with Stat -->
+<div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+        <h4 class="fw-extrabold mb-1">Equipment Catalog</h4>
+        <p class="text-muted small mb-0">Browse and book laboratory equipment across campus.</p>
+    </div>
+    <div>
+        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-bold shadow-sm">
+            <i class="bi bi-tools me-1"></i> {{ equipment_list|length }} Resources Found
+        </span>
+    </div>
+</div>
+
+<!-- Search & Filters Bar -->
+<div class="card border-0 shadow-sm rounded-4 mb-4" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+    <div class="card-body p-4">
+        <form method="get" class="row g-3 align-items-center">
+            <div class="col-md-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" value="{{ search_query }}" class="form-control bg-light border-start-0" placeholder="Search asset, name, category...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="college" class="form-select bg-light">
+                    <option value="">All Colleges</option>
+                    {% for c in colleges %}
+                        <option value="{{ c.id }}" {% if selected_college == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select bg-light">
+                    <option value="">All Statuses</option>
+                    <option value="AVAILABLE" {% if selected_status == 'AVAILABLE' %}selected{% endif %}>Available</option>
+                    <option value="MAINTENANCE" {% if selected_status == 'MAINTENANCE' %}selected{% endif %}>Maintenance</option>
+                    <option value="RESERVED" {% if selected_status == 'RESERVED' %}selected{% endif %}>Reserved</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="lab" value="{{ selected_lab }}" class="form-control bg-light" placeholder="Lab Name...">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary btn-sm rounded-pill w-100 fw-bold shadow-sm"><i class="bi bi-filter"></i> Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Equipment Grid -->
+<div class="row g-4">
+    {% for eq in equipment_list %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100 p-4 d-flex flex-column justify-content-between" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <span class="badge bg-secondary-subtle text-secondary font-monospace rounded-pill mb-1" style="font-size:0.75rem;">{{ eq.asset_code|default:"EQ-STD" }}</span>
+                            <h5 class="fw-bold text-dark mt-1 mb-0">{{ eq.name }}</h5>
+                        </div>
+                        <span class="badge-status {{ eq.status|lower }} rounded-pill">{{ eq.status }}</span>
+                    </div>
+
+                    <div class="small text-muted mb-3">
+                        <i class="bi bi-door-open"></i> <a href="{% url 'lab_detail' eq.laboratory.id %}" class="text-decoration-none text-muted fw-semibold">{{ eq.laboratory.name }}</a>
+                        &bull; {{ eq.laboratory.college.code|default:"Campus" }}
+                    </div>
+
+                    <div class="p-3 bg-light rounded-4 mb-3 border" style="border-color: #cbd5e1!important;">
+                        <div class="row g-2 text-muted small">
+                            <div class="col-6">Category: <strong class="text-dark">{{ eq.category }}</strong></div>
+                            <div class="col-6">Condition: <strong class="text-info">{{ eq.condition }}</strong></div>
+                            <div class="col-12 text-truncate">Specs: {{ eq.specs|default:"Standard lab grade equipment." }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top border-slate-200">
+                    <div>
+                        {% if eq.requires_approval %}
+                            <span class="badge bg-warning-subtle text-warning rounded-pill" style="font-size:0.7rem;"><i class="bi bi-shield-lock"></i> Approval Required</span>
+                        {% else %}
+                            <span class="badge bg-success-subtle text-success rounded-pill" style="font-size:0.7rem;"><i class="bi bi-lightning-charge"></i> Instant Book</span>
+                        {% endif %}
+                    </div>
+                    {% if user.role == 'STUDENT' %}
+                        {% if eq.status == 'AVAILABLE' %}
+                            <a href="{% url 'create_booking' %}?eq={{ eq.id }}" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm">Book Slot</a>
+                        {% else %}
+                            <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" disabled>Unavailable</button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="stat-icon blue mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2rem;"><i class="bi bi-tools"></i></div>
+            <h5 class="fw-bold text-dark mt-3">No equipment found</h5>
+            <p class="text-muted small">Try adjusting your filters to find what you're looking for.</p>
+        </div>
+    {% endfor %}
+</div>
+
+{% include 'components/pagination.html' with page_obj=equipment_list %}
+
+{% endblock %}

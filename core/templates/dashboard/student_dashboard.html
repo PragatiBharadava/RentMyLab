@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Smart Lab Portal & Recommendation Hub{% endblock %}
+
+{% block content %}
+<!-- Modern Hero Banner -->
+<div class="card border-0 rounded-4 text-white p-4 p-md-5 mb-4 shadow-lg position-relative overflow-hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%); border: 1px solid rgba(255,255,255,0.15)!important;">
+    <div class="position-absolute end-0 top-0 opacity-10 pe-5 pt-3 d-none d-md-block">
+        <i class="bi bi-cpu-fill" style="font-size: 15rem; color: #ffffff;"></i>
+    </div>
+    <div class="row align-items-center position-relative z-1">
+        <div class="col-lg-8">
+            <span class="badge bg-white bg-opacity-20 text-white rounded-pill px-3 py-2 mb-3 font-monospace" style="backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.25);">
+                <i class="bi bi-stars me-1 text-warning"></i> AI & SMART RESOURCE PLATFORM
+            </span>
+            <h2 class="fw-extrabold mb-2 display-6 text-white" style="font-weight: 800;">Welcome, {{ user.first_name|default:user.username }}!</h2>
+            <p class="text-white-50 lead mb-4" style="font-size: 1.05rem;">
+                <i class="bi bi-building me-1 text-info"></i> {{ user.college.name|default:"Multi-College Platform" }} &bull; 
+                <span class="text-white fw-semibold">{{ user.department|default:"Engineering" }}</span>
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="#recommendations" class="btn btn-light text-primary fw-bold rounded-pill px-4 py-2 shadow-sm">
+                    <i class="bi bi-magic me-1"></i> Find Best Lab Match
+                </a>
+                <a href="{% url 'create_booking' %}" class="btn btn-outline-light rounded-pill px-4 py-2" style="border-width: 2px;">
+                    <i class="bi bi-plus-circle me-1"></i> Direct Reserve
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Interactive Smart Lab Recommendation Engine Section -->
+<div id="recommendations" class="card border-0 shadow-sm rounded-4 mb-5" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+    <div class="card-header bg-white p-4 border-bottom border-slate-200">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h4 class="fw-extrabold text-dark mb-1 d-flex align-items-center gap-2" style="font-weight: 800;">
+                    <i class="bi bi-sliders text-primary fs-3"></i> Smart Lab Recommendation & Match Console
+                </h4>
+                <p class="text-muted mb-0 small">Select a department to automatically update dependent lab types and find tailored recommendations.</p>
+            </div>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill font-monospace" style="font-size: 0.8rem;">
+                <i class="bi bi-patch-check-fill me-1"></i> Department-Aware Engine
+            </span>
+        </div>
+    </div>
+    
+    <div class="card-body p-4 bg-light-subtle">
+        <!-- Interactive Preference Input Form -->
+        <form method="get" action="#recommendations" class="row g-3" id="recForm">
+            <div class="col-md-6 col-lg-3">
+                <label class="form-label fw-bold text-dark"><i class="bi bi-building text-primary me-1"></i> Campus / College</label>
+                <select name="rec_college" class="form-select bg-white fw-semibold">
+                    <option value="">All Colleges & Campuses</option>
+                    {% for c in colleges %}
+                        <option value="{{ c.id }}" {% if selected_rec_college == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }} ({{ c.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <label class="form-label fw-bold text-dark"><i class="bi bi-journal-bookmark text-primary me-1"></i> Department / Field</label>
+                <select name="rec_dept" id="deptSelect" class="form-select bg-white fw-semibold">
+                    <option value="">All Departments</option>
+                    {% for d in departments %}
+                        <option value="{{ d }}" {% if selected_rec_dept == d %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <label class="form-label fw-bold text-dark"><i class="bi bi-cpu text-primary me-1"></i> Required Lab Type</label>
+                <select name="rec_type" id="labTypeSelect" class="form-select bg-white fw-semibold">
+                    <option value="">All Specializations</option>
+                    {% for t in lab_types %}
+                        <option value="{{ t }}" {% if selected_rec_type == t %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <label class="form-label fw-bold text-dark"><i class="bi bi-trophy text-primary me-1"></i> Priority Focus</label>
+                <select name="rec_priority" class="form-select bg-white fw-semibold">
+                    <option value="">Highest Overall Score</option>
+                    <option value="dept" {% if selected_rec_priority == 'dept' %}selected{% endif %}>Department Match Focus</option>
+                    <option value="availability" {% if selected_rec_priority == 'availability' %}selected{% endif %}>Maximum Free Equipment</option>
+                    <option value="crowd" {% if selected_rec_priority == 'crowd' %}selected{% endif %}>Lowest Crowd & Peak Times</option>
+                    <option value="rating" {% if selected_rec_priority == 'rating' %}selected{% endif %}>Top Rated Labs (4.5+)</option>
+                </select>
+            </div>
+
+            <div class="col-12 text-end pt-2">
+                {% if selected_rec_college or selected_rec_dept or selected_rec_type or selected_rec_priority %}
+                    <a href="{% url 'student_dashboard' %}" class="btn btn-outline-secondary rounded-pill me-2 px-3">
+                        <i class="bi bi-x-circle me-1"></i> Reset Filters
+                    </a>
+                {% endif %}
+                <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold">
+                    <i class="bi bi-search me-1"></i> Get Custom Recommendations
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Recommendations Output Display -->
+    <div class="card-body p-4 border-top border-slate-200 bg-white">
+        <div class="row g-4">
+            {% for item in suggestions %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="lab-card clickable-card h-100" role="link" tabindex="0" onclick="window.location.href='{% url 'lab_detail' item.lab.id %}'" onkeydown="if(event.key === 'Enter'){ window.location.href='{% url 'lab_detail' item.lab.id %}'; }">
+                        <div class="lab-card-img-wrapper">
+                            <div class="lab-card-bg" style="background-image: url('{{ item.lab.image_url|default:"https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80" }}');"></div>
+                            <div class="lab-card-overlay"></div>
+                            
+                            <span class="college-chip">
+                                <i class="bi bi-building"></i> {{ item.lab.college.code|default:"Campus" }}
+                            </span>
+                            <span class="status-badge-floating">
+                                <span class="badge bg-white text-dark shadow-sm border rounded-pill px-3 py-1 fw-bold" style="font-size:0.75rem;">
+                                    <span class="pulse-dot {% if item.lab.status == 'ACTIVE' %}pulse-active{% else %}pulse-warning{% endif %} me-1"></span>
+                                    {{ item.lab.status }}
+                                </span>
+                            </span>
+                        </div>
+                        <div class="p-4 d-flex flex-column flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h5 class="fw-bold text-dark mb-1 line-clamp-1" title="{{ item.lab.name }}">{{ item.lab.name }}</h5>
+                                    <div class="d-flex gap-1">
+                                        <span class="badge bg-primary text-white font-monospace" style="font-size:0.7rem;">{{ item.lab.department }}</span>
+                                        <span class="badge bg-secondary-subtle text-secondary border font-monospace" style="font-size:0.7rem;">{{ item.lab.lab_type }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <p class="text-muted small mb-3 line-clamp-2" style="font-size:0.85rem;"><i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ item.lab.location }}</p>
+
+                            <!-- Score Factors -->
+                            <div class="mb-3">
+                                <span class="d-block text-muted text-uppercase font-monospace mb-1" style="font-size: 0.65rem; font-weight: 800;">Lab Highlights</span>
+                                <div class="d-flex flex-wrap gap-1">
+                                    {% for tag in item.breakdown %}
+                                        <span class="badge {% if tag.type == 'positive' %}bg-success-subtle text-success border border-success-subtle{% else %}bg-danger-subtle text-danger border border-danger-subtle{% endif %}" style="font-size:0.68rem; font-weight: 600;">
+                                            {{ tag.factor }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold text-dark" style="font-size: 0.85rem;"><i class="bi bi-tools text-primary me-1"></i> {{ item.available_eq }}/{{ item.total_eq }} Available</div>
+                                    <div class="small text-warning fw-bold"><i class="bi bi-star-fill me-1"></i> {{ item.avg_rating }} / 5.0</div>
+                                </div>
+                                <a href="{% url 'lab_detail' item.lab.id %}" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm" onclick="event.stopPropagation();">
+                                    View & Book <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-light text-center py-5 border rounded-4">
+                        <i class="bi bi-info-circle fs-2 text-muted mb-2 d-block"></i>
+                        <h6 class="fw-bold text-dark">No laboratories match your exact criteria.</h6>
+                        <p class="text-muted small mb-0">Try resetting or broadening your college, department, or lab type selection above.</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- My Bookings Table -->
+<div class="card border-0 shadow-sm rounded-4 mb-4" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+    <div class="card-header bg-white py-3 px-4 border-bottom border-slate-200 d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold text-dark mb-0"><i class="bi bi-clock-history text-primary me-2"></i>My Active & Past Lab Reservations</h5>
+        <a href="{% url 'create_booking' %}" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold">+ New Lab Reservation</a>
+    </div>
+    <div class="table-responsive px-3 pb-3 pt-2">
+        <table class="table align-middle table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Laboratory</th>
+                    <th>Equipment / Resource</th>
+                    <th>Date & Time Slot</th>
+                    <th>Payment / Cost</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in my_bookings %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-dark">{{ b.laboratory.name }}</div>
+                            <div class="small text-muted"><i class="bi bi-building"></i> {{ b.college.name|default:"College" }}</div>
+                        </td>
+                        <td>
+                            {% if b.equipment %}
+                                <div class="fw-semibold text-dark">{{ b.equipment.name }}</div>
+                                <div class="small text-muted">{{ b.equipment.category }} &bull; {{ b.equipment.asset_code|default:"EQ" }}</div>
+                            {% else %}
+                                <span class="badge bg-primary-subtle text-primary font-monospace px-2 py-1"><i class="bi bi-door-open me-1"></i> Direct Lab Booking</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="fw-semibold text-dark">{{ b.booking_date }}</div>
+                            <div class="small text-muted"><i class="bi bi-clock"></i> {{ b.start_time|time:"H:i" }} - {{ b.end_time|time:"H:i" }}</div>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark">₹{{ b.total_cost }}</div>
+                            {% if b.total_cost > 0 %}
+                                {% if b.payment_status == 'PAID' %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle font-monospace px-2 py-1"><i class="bi bi-check-circle me-1"></i> Paid</span>
+                                {% else %}
+                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle font-monospace px-2 py-1"><i class="bi bi-exclamation-circle me-1"></i> Pending</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary border font-monospace px-2 py-1">Free</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge-status {{ b.status|lower }}">{{ b.status }}</span>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% if b.total_cost > 0 and b.payment_status == 'PENDING' %}
+                                    <a href="{% url 'payment_checkout' b.id %}" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold"><i class="bi bi-credit-card me-1"></i> Pay Now</a>
+                                {% endif %}
+                                {% if b.status == 'PENDING' or b.status == 'APPROVED' %}
+                                    <a href="{% url 'cancel_booking' b.id %}" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold">Cancel</a>
+                                {% endif %}
+                                {% if b.can_check_in %}
+                                    <a href="{% url 'booking_check_in' b.id %}" class="btn btn-success btn-sm rounded-pill px-3 fw-semibold">Check-In</a>
+                                {% endif %}
+                                {% if b.can_check_out %}
+                                    <a href="{% url 'booking_check_out' b.id %}" class="btn btn-warning btn-sm rounded-pill px-3 fw-semibold text-dark">Check-Out</a>
+                                {% endif %}
+                                {% if b.status == 'COMPLETED' and b.equipment %}
+                                    <a href="{% url 'give_feedback' b.equipment.id %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold"><i class="bi bi-star me-1"></i> Feedback</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <i class="bi bi-calendar-x fs-2 d-block mb-2 text-muted"></i>
+                            You have no laboratory reservations yet. Use the recommendation engine above to find and reserve lab slots.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const deptSelect = document.getElementById('deptSelect');
+        const labTypeSelect = document.getElementById('labTypeSelect');
+
+        const deptToTypesMap = {
+            'IT': ['Cloud & DevOps', 'Information Security', 'System Architecture', 'Software Testing'],
+            'Computer Science': ['AI & Machine Learning', 'Data Analytics', 'Computer Networks', 'High Performance Computing'],
+            'EC': ['Electronics', 'IoT Hardware', 'VLSI & Embedded Systems', 'Signal Processing'],
+            'Mechanical': ['Robotics', 'Manufacturing', 'CAD/CAM Lab', 'Fluid Dynamics'],
+            'Civil': ['Structural', 'Geotechnical', 'Concrete Technology', 'Surveying'],
+            'Electrical': ['Power Systems', 'Automation', 'High Voltage Testing', 'Electric Vehicles'],
+            'BioTech': ['Bio-Research', 'Genetic Engineering', 'Bio-Process Lab'],
+            'Chemical': ['Chemical Engineering', 'Process Control', 'Polymer Chemistry']
+        };
+
+        const currentSelectedType = "{{ selected_rec_type }}";
+
+        function updateLabTypes() {
+            const selectedDept = deptSelect.value;
+            labTypeSelect.innerHTML = '<option value="">All Specializations</option>';
+
+            let allowedTypes = [];
+            if (selectedDept && deptToTypesMap[selectedDept]) {
+                allowedTypes = deptToTypesMap[selectedDept];
+            } else {
+                // If no dept chosen, collect all types
+                Object.values(deptToTypesMap).forEach(types => {
+                    types.forEach(t => {
+                        if (!allowedTypes.includes(t)) allowedTypes.push(t);
+                    });
+                });
+            }
+
+            allowedTypes.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                if (t === currentSelectedType) opt.selected = true;
+                labTypeSelect.appendChild(opt);
+            });
+        }
+
+        deptSelect?.addEventListener('change', updateLabTypes);
+        if (deptSelect?.value) {
+            updateLabTypes();
+        }
+    });
+</script>
+{% endblock %}

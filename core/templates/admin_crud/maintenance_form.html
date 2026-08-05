@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block page_title %}Log Maintenance{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm rounded-4 mt-4" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+            <div class="card-header bg-white py-3 px-4 border-bottom border-slate-200 d-flex align-items-center gap-3">
+                <div class="stat-icon amber">
+                    <i class="bi bi-wrench"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-0">Log Maintenance: {{ equipment.name }}</h5>
+                    <small class="text-muted">Record service history, repairs, or calibration for this equipment.</small>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" class="row g-3">
+                    {% csrf_token %}
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-dark">Service Date</label>
+                        {{ form.service_date }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-dark">Next Service Due</label>
+                        {{ form.next_service }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-dark">Severity</label>
+                        {{ form.severity }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-dark">Status</label>
+                        {{ form.status }}
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold text-dark">Technician / Vendor</label>
+                        {{ form.technician }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold text-dark">Service Cost</label>
+                        {{ form.cost }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold text-dark">Issue / Service Performed</label>
+                        {{ form.issue }}
+                    </div>
+                    <div class="col-12 d-flex justify-content-between pt-3 border-top">
+                        <a href="{% url 'manage_equipment' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm">
+                            <i class="bi bi-save me-2"></i>Save Log
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

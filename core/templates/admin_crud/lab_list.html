@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Laboratory Management & Directory{% endblock %}
+
+{% block content %}
+<!-- Admin Dashboard Header & Stat Bar -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center gap-3">
+            <div class="stat-icon blue">
+                <i class="bi bi-door-open-fill"></i>
+            </div>
+            <div>
+                <div class="text-muted small fw-bold">Total Managed Labs</div>
+                <div class="fs-4 fw-extrabold text-dark mb-0">{{ labs.count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center gap-3">
+            <div class="stat-icon green">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div>
+                <div class="text-muted small fw-bold">Active Laboratories</div>
+                <div class="fs-4 fw-extrabold text-dark mb-0">
+                    {{ active_labs_count }}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center gap-3">
+            <div class="stat-icon purple">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div>
+                <div class="text-muted small fw-bold">Total Capacity</div>
+                <div class="fs-4 fw-extrabold text-dark mb-0">
+                    {{ total_capacity }} Seats
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center gap-3">
+            <div class="stat-icon amber">
+                <i class="bi bi-tools"></i>
+            </div>
+            <div>
+                <div class="text-muted small fw-bold">Campuses Covered</div>
+                <div class="fs-4 fw-extrabold text-dark mb-0">Multi-College</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Table Card Container -->
+<div class="card border-0 shadow-sm rounded-4" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+    <!-- Toolbar Header -->
+    <div class="card-header bg-white p-4 border-bottom border-slate-200 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h5 class="fw-extrabold text-dark mb-1 d-flex align-items-center gap-2">
+                <i class="bi bi-sliders text-primary fs-4"></i> Laboratory Directory & Controls
+            </h5>
+            <p class="text-muted small mb-0">Create, edit, or configure laboratory locations, capacity, and operational parameters.</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <form method="get" class="d-flex align-items-center gap-2">
+                <div class="input-group input-group-sm" style="max-width: 250px;">
+                    <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search lab name, dept...">
+                    <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
+                </div>
+            </form>
+            <a href="{% url 'lab_create' %}" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i> Add New Laboratory
+            </a>
+        </div>
+    </div>
+
+    <!-- Responsive Table -->
+    <div class="table-responsive p-3">
+        <table class="table align-middle table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Preview</th>
+                    <th>Laboratory Name & Location</th>
+                    <th>College</th>
+                    <th>Department</th>
+                    <th>Specialization</th>
+                    <th>Capacity</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lab in labs %}
+                    <tr>
+                        <td style="width: 70px;">
+                            <div class="rounded-3 overflow-hidden shadow-sm" style="width: 52px; height: 52px; background-image: url('{{ lab.image_url|default:"https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=200&q=80" }}'); background-size: cover; background-position: center;"></div>
+                        </td>
+                        <td>
+                            <a href="{% url 'lab_detail' lab.id %}" class="fw-bold text-dark text-decoration-none d-block hover-primary fs-6">
+                                {{ lab.name }}
+                            </a>
+                            <span class="small text-muted"><i class="bi bi-geo-alt me-1 text-danger"></i> {{ lab.location }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary-subtle text-secondary border font-monospace px-3 py-1">
+                                {{ lab.college.code|default:"Campus" }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace px-3 py-1 fw-bold">
+                                {{ lab.department }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="small text-muted font-monospace">{{ lab.lab_type }}</span>
+                        </td>
+                        <td>
+                            <span class="fw-bold text-dark"><i class="bi bi-people me-1 text-info"></i> {{ lab.capacity }} Seats</span>
+                        </td>
+                        <td>
+                            <span class="badge-status {{ lab.status|lower }}">
+                                <span class="pulse-dot {% if lab.status == 'ACTIVE' %}pulse-active{% else %}pulse-warning{% endif %} me-1"></span>
+                                {{ lab.status }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'lab_detail' lab.id %}" class="btn btn-outline-primary btn-sm rounded-circle me-1" title="View Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'lab_edit' lab.id %}" class="btn btn-outline-secondary btn-sm rounded-circle me-1" title="Edit Laboratory">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'lab_delete' lab.id %}" class="btn btn-outline-danger btn-sm rounded-circle" onclick="return confirm('Are you sure you want to delete {{ lab.name|escapejs }}?')" title="Delete Laboratory">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-5">
+                            <i class="bi bi-door-closed fs-1 d-block mb-2 text-muted"></i>
+                            No laboratories registered matching your filter criteria.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% include 'components/pagination.html' with page_obj=labs %}
+        
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Super Admin Platform Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Total Colleges</div>
+                <h4 class="fw-bold mb-0 mt-1">{{ total_colleges }}</h4>
+                <div class="small text-success mt-1"><i class="bi bi-graph-up"></i> Multi-tenant Platform</div>
+            </div>
+            <div class="stat-icon blue"><i class="bi bi-buildings"></i></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Total Laboratories</div>
+                <h4 class="fw-bold mb-0 mt-1">{{ total_labs }}</h4>
+                <div class="small text-primary mt-1"><i class="bi bi-door-open"></i> Across Campuses</div>
+            </div>
+            <div class="stat-icon green"><i class="bi bi-diagram-3"></i></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Total Equipment</div>
+                <h4 class="fw-bold mb-0 mt-1">{{ total_equipment }}</h4>
+                <div class="small text-muted mt-1">High-tech Assets</div>
+            </div>
+            <div class="stat-icon purple"><i class="bi bi-cpu"></i></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Platform Users</div>
+                <h4 class="fw-bold mb-0 mt-1">{{ total_users }}</h4>
+                <div class="small text-info mt-1">Students & Admins</div>
+            </div>
+            <div class="stat-icon amber"><i class="bi bi-people"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- College Comparison Table -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-3 h-100" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+            <div class="card-header bg-white py-3 px-4 border-bottom border-slate-200 d-flex justify-content-between align-items-center">
+                <h6 class="fw-semibold mb-0">Active Colleges Overview</h6>
+                <a href="{% url 'college_create' %}" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm">
+                    <i class="bi bi-plus-circle me-1"></i> Add College
+                </a>
+            </div>
+            <div class="table-responsive px-3 pb-3 mt-3">
+                <table class="table align-middle table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>College Name</th>
+                            <th>Code</th>
+                            <th>Labs</th>
+                            <th>Equipment</th>
+                            <th>Total Bookings</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for col in college_comparison %}
+                            <tr>
+                                <td class="fw-semibold text-dark">{{ col.name }}</td>
+                                <td><span class="badge bg-secondary-subtle text-secondary font-monospace rounded-pill">{{ col.code }}</span></td>
+                                <td>{{ col.labs_count }}</td>
+                                <td>{{ col.equipment_count }}</td>
+                                <td><span class="badge bg-primary-subtle text-primary fw-bold rounded-pill">{{ col.bookings_count }}</span></td>
+                                <td>
+                                    <a href="{% url 'analytics' %}?college={{ col.id }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3" title="View Analytics">
+                                        <i class="bi bi-bar-chart"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6">
+                                    <div class="text-center py-5">
+                                        <i class="bi bi-buildings text-muted mb-3" style="font-size: 2rem;"></i>
+                                        <h6 class="fw-semibold text-dark">No Colleges Yet</h6>
+                                        <p class="text-muted small">No colleges registered yet.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Maintenance Alerts -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-3 h-100" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+            <div class="card-header bg-white py-3 px-4 border-bottom border-slate-200">
+                <h6 class="fw-semibold mb-0"><i class="bi bi-tools text-warning me-2"></i>Maintenance Alerts</h6>
+            </div>
+            <div class="card-body p-3">
+                {% for log in maintenance_alerts %}
+                    <div class="p-3 bg-light rounded-4 mb-2 border-start border-4 border-warning">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h6 class="fw-bold mb-1">{{ log.equipment.name }}</h6>
+                            <span class="badge bg-warning text-dark rounded-pill">{{ log.severity }}</span>
+                        </div>
+                        <div class="small text-muted mb-1"><i class="bi bi-building"></i> {{ log.equipment.laboratory.college.code }} &bull; {{ log.equipment.laboratory.name }}</div>
+                        <div class="small text-dark">{{ log.issue|truncatewords:8 }}</div>
+                    </div>
+                {% empty %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-tools text-muted mb-3" style="font-size: 2rem;"></i>
+                        <h6 class="fw-semibold text-dark">No Alerts</h6>
+                        <p class="text-muted small">No active maintenance issues.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+    <div class="card-header bg-white py-3 px-4 border-bottom border-slate-200">
+        <h6 class="fw-semibold mb-0">Platform Pending Approval Queue</h6>
+    </div>
+    <div class="table-responsive px-3 pb-3 mt-3">
+        <table class="table align-middle table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>College</th>
+                    <th>Lab / Equipment</th>
+                    <th>Student</th>
+                    <th>Date & Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in pending_bookings %}
+                    <tr>
+                        <td><span class="badge bg-dark rounded-pill">{{ b.college.code|default:"LJ" }}</span></td>
+                        <td class="fw-bold text-dark">{% if b.equipment %}{{ b.equipment.name }}{% else %}{{ b.laboratory.name }} (Lab Booking){% endif %}</td>
+                        <td>{{ b.student.get_full_name|default:b.student.username }}</td>
+                        <td>{{ b.booking_date }} ({{ b.start_time|time:"H:i" }} - {{ b.end_time|time:"H:i" }})</td>
+                        <td><span class="badge-status pending rounded-pill">PENDING</span></td>
+                        <td>
+                            <a href="{% url 'update_status' b.id 'APPROVED' %}" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm me-1">Approve</a>
+                            <a href="{% url 'update_status' b.id 'REJECTED' %}" class="btn btn-outline-danger btn-sm rounded-pill px-3">Reject</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="text-center py-5">
+                                <i class="bi bi-inbox text-muted mb-3" style="font-size: 2rem;"></i>
+                                <h6 class="fw-semibold text-dark">No Pending Approvals</h6>
+                                <p class="text-muted small">No pending approvals platform-wide.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

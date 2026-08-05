@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Equipment Inventory CRUD{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm rounded-4" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+    <div class="card-header bg-white py-3 px-4 border-bottom border-slate-200 d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0"><i class="bi bi-pc-display text-primary me-2"></i>Equipment Inventory</h5>
+        <div class="d-flex align-items-center gap-3">
+            <form method="GET" class="d-flex align-items-center">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light border-end-0" id="search-addon"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="q" class="form-control bg-light border-start-0 ps-0" placeholder="Search equipment..." aria-describedby="search-addon" value="{{ request.GET.q }}">
+                </div>
+            </form>
+            <a href="{% url 'equipment_create' %}" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm text-nowrap"><i class="bi bi-plus-lg me-1"></i> Add New Equipment</a>
+        </div>
+    </div>
+    <div class="table-responsive px-3 pb-3">
+        <table class="table align-middle table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Asset Code</th>
+                    <th>Equipment Name</th>
+                    <th>Laboratory</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Condition</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for eq in equipment_list %}
+                    <tr>
+                        <td><span class="badge bg-secondary-subtle text-secondary font-monospace rounded-pill">{{ eq.asset_code|default:"EQ-001" }}</span></td>
+                        <td class="fw-bold text-dark">{{ eq.name }}</td>
+                        <td>{{ eq.laboratory.name }} ({{ eq.laboratory.college.code|default:"General" }})</td>
+                        <td>{{ eq.category }}</td>
+                        <td><span class="badge-status {{ eq.status|lower }}">{{ eq.status }}</span></td>
+                        <td><span class="badge bg-info-subtle text-info rounded-pill">{{ eq.condition }}</span></td>
+                        <td>
+                            <a href="{% url 'add_maintenance' eq.id %}" class="btn btn-outline-info btn-sm rounded-circle me-1" title="Log Maintenance" data-bs-toggle="tooltip"><i class="bi bi-clipboard-plus"></i></a>
+                            <a href="{% url 'toggle_maintenance' eq.id %}" class="btn btn-outline-warning btn-sm rounded-circle me-1" title="Toggle Maintenance" data-bs-toggle="tooltip"><i class="bi bi-wrench"></i></a>
+                            <a href="{% url 'equipment_edit' eq.id %}" class="btn btn-outline-secondary btn-sm rounded-circle me-1" title="Edit" data-bs-toggle="tooltip"><i class="bi bi-pencil"></i></a>
+                            <a href="{% url 'equipment_delete' eq.id %}" class="btn btn-outline-danger btn-sm rounded-circle" onclick="return confirm('Delete equipment?')" title="Delete" data-bs-toggle="tooltip"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <i class="bi bi-box-seam text-muted" style="font-size: 3rem;"></i>
+                            <h6 class="fw-bold mt-3 text-dark">No Equipment Found</h6>
+                            <p class="text-muted small mb-0">Add your first piece of equipment to get started.</p>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% include 'components/pagination.html' with page_obj=equipment_list %}
+        
+    </div>
+</div>
+{% endblock %}

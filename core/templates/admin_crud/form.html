@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{{ title|default:"Manage Record" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-white p-4 border-bottom border-slate-200 d-flex align-items-center gap-3">
+                <div class="stat-icon blue"><i class="bi bi-pencil-square"></i></div>
+                <div>
+                    <h4 class="fw-bold mb-1">{{ title }}</h4>
+                    <p class="text-muted small mb-0">Update the record details below. Required fields are validated by the system.</p>
+                </div>
+            </div>
+            <div class="card-body p-4 p-md-5">
+            <form method="post" class="row g-3">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="col-12">
+                        {% if field.field.widget.input_type == 'checkbox' %}
+                            <div class="form-check form-switch p-3 rounded-4 bg-light border">
+                                {{ field }}
+                                <label class="form-check-label fw-semibold ms-2" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            </div>
+                        {% else %}
+                            <label class="form-label fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                        {% endif %}
+                        {% if field.help_text %}<div class="form-text small text-muted">{{ field.help_text }}</div>{% endif %}
+                        {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+
+                <div class="col-12 pt-4 d-flex gap-3 justify-content-end border-top">
+                    <a href="javascript:history.back()" class="btn btn-light px-4">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-5">Save Changes</button>
+                </div>
+            </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

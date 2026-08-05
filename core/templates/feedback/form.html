@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block page_title %}Submit Feedback{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 mt-4" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+            <div class="card-header bg-white py-3 px-4 border-bottom border-slate-200 d-flex align-items-center gap-3">
+                <div class="stat-icon amber">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-0">Feedback: {{ equipment.name }}</h5>
+                    <small class="text-muted">How was your experience using this equipment?</small>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-dark">Rating (1-5)</label>
+                        {{ form.rating }}
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold text-dark">Comments</label>
+                        {{ form.comment }}
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm w-100">
+                        <i class="bi bi-send me-2"></i>Submit Feedback
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

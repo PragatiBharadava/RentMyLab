@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Student Registration - CampusLab Connect{% endblock %}
+
+{% block content %}
+<div class="row g-4 align-items-stretch">
+    <div class="col-lg-5 d-none d-lg-block">
+        <div class="auth-brand-panel p-5 d-flex flex-column justify-content-between shadow-lg">
+            <div>
+                <div class="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 border border-white border-opacity-25 rounded-pill px-3 py-2 mb-4">
+                    <i class="bi bi-mortarboard-fill text-warning"></i>
+                    <span class="fw-bold small">Student Onboarding</span>
+                </div>
+                <h1 class="fw-bold display-6 mb-3">Book better labs with smarter recommendations.</h1>
+                <p class="text-white-50 mb-0">Create your student profile, connect it with your college, and get department-aware lab suggestions.</p>
+            </div>
+            <div class="d-flex flex-column gap-3">
+                <div class="d-flex align-items-center gap-3 bg-white bg-opacity-10 border border-white border-opacity-10 rounded-4 p-3">
+                    <i class="bi bi-building fs-4 text-info"></i>
+                    <span class="fw-semibold">College-linked access</span>
+                </div>
+                <div class="d-flex align-items-center gap-3 bg-white bg-opacity-10 border border-white border-opacity-10 rounded-4 p-3">
+                    <i class="bi bi-stars fs-4 text-warning"></i>
+                    <span class="fw-semibold">Personalized lab matching</span>
+                </div>
+                <div class="d-flex align-items-center gap-3 bg-white bg-opacity-10 border border-white border-opacity-10 rounded-4 p-3">
+                    <i class="bi bi-calendar-check fs-4 text-success"></i>
+                    <span class="fw-semibold">Fast reservation tracking</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="auth-content-card p-4 p-md-5 h-100">
+            <div class="mb-4">
+                <span class="page-kicker mb-3"><i class="bi bi-person-plus"></i> New Student</span>
+                <h2 class="fw-bold mb-2">Student Registration</h2>
+                <p class="text-muted mb-0">Join your college lab portal to reserve laboratories and high-tech equipment.</p>
+            </div>
+
+                <form method="post" class="row g-3">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="{% if field.name == 'first_name' or field.name == 'last_name' %}col-md-6{% else %}col-12{% endif %}">
+                            <label class="form-label fw-semibold text-dark">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <div class="col-12 pt-4">
+                        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm">Complete Registration</button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top border-slate-200">
+                    <div class="text-muted small mb-3">
+                        Already registered? <a href="{% url 'login' %}" class="fw-bold text-primary text-decoration-none">Log In Here</a>
+                    </div>
+                    <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-pill px-3 py-2 text-muted small fw-semibold border" style="border-color: #cbd5e1!important;">
+                        <i class="bi bi-shield-lock me-2 text-success"></i> Secure Registration
+                    </div>
+                </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

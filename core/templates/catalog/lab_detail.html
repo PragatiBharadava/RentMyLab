@@ -1,0 +1,336 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{{ lab.name }} - Laboratory Details & Booking{% endblock %}
+
+{% block content %}
+<!-- Back Navigation Link -->
+<div class="mb-3">
+    <a href="{% url 'catalog_labs' %}" class="text-decoration-none text-muted fw-bold small hover-primary">
+        <i class="bi bi-arrow-left me-1"></i> Back to All Laboratories
+    </a>
+</div>
+
+<!-- Laboratory Hero Showcase Banner -->
+<div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-4" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #1e3a8a 100%); border: 1px solid rgba(255,255,255,0.12)!important;">
+    <div class="row g-0 align-items-stretch">
+        <!-- Lab Cover Image with Glass Badges -->
+        <div class="col-lg-5 position-relative min-vh-30" style="background-image: url('{{ lab.image_url|default:"https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80" }}'); background-size: cover; background-position: center;">
+            <div class="position-absolute inset-0 bg-dark opacity-25"></div>
+            <!-- Floating Frosted Badges -->
+            <div class="position-absolute top-0 start-0 m-3 d-flex flex-column gap-2 z-2">
+                <span class="college-chip shadow-sm position-static">
+                    <i class="bi bi-building"></i> {{ lab.college.name|default:"Campus" }} ({{ lab.college.code|default:"CLG" }})
+                </span>
+                <span class="badge bg-white bg-opacity-20 text-white rounded-pill px-3 py-2 font-monospace w-auto align-self-start" style="backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.25);">
+                    <i class="bi bi-journal-bookmark me-1"></i> {{ lab.department }} Dept
+                </span>
+            </div>
+            <div class="position-absolute bottom-0 start-0 m-3 z-2">
+                <span class="badge bg-white text-dark shadow-sm rounded-pill px-3 py-2 fw-bold" style="font-size:0.82rem;">
+                    <span class="pulse-dot {% if lab.status == 'ACTIVE' %}pulse-active{% else %}pulse-warning{% endif %} me-1"></span>
+                    Operational Status: {{ lab.status }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Right Lab Details Content -->
+        <div class="col-lg-7 p-4 p-md-5 d-flex flex-column justify-content-between text-white">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                    <span class="badge bg-primary rounded-pill px-3 py-1 font-monospace" style="font-size:0.78rem;">{{ lab.lab_type }}</span>
+                    <span class="badge bg-success rounded-pill px-3 py-1 font-monospace" style="font-size:0.78rem;"><i class="bi bi-currency-rupee"></i> {{ lab.hourly_rate }}/hr</span>
+                    <span class="text-white-50 small"><i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ lab.location }}</span>
+                </div>
+                
+                <h1 class="fw-extrabold mb-3 text-white display-6" style="font-weight: 800; letter-spacing: -0.5px;">
+                    {{ lab.name }}
+                </h1>
+                
+                <p class="text-white-50 lead mb-4" style="font-size: 1rem; line-height: 1.6;">
+                    {{ lab.description|default:"State-of-the-art academic research & practical lab facility supporting undergraduate and post-graduate engineering experiments, research projects, and specialized simulations." }}
+                </p>
+
+                <!-- Key Stat Highlights Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-sm-3">
+                        <div class="p-3 bg-white bg-opacity-10 rounded-3 text-center border border-white border-opacity-10" style="backdrop-filter: blur(8px);">
+                            <div class="text-white-50 small mb-1">Capacity</div>
+                            <div class="fw-bold fs-5 text-white"><i class="bi bi-people text-info me-1"></i> {{ lab.capacity }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="p-3 bg-white bg-opacity-10 rounded-3 text-center border border-white border-opacity-10" style="backdrop-filter: blur(8px);">
+                            <div class="text-white-50 small mb-1">Equipment</div>
+                            <div class="fw-bold fs-5 text-white"><i class="bi bi-tools text-success me-1"></i> {{ equipment_list.count }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="p-3 bg-white bg-opacity-10 rounded-3 text-center border border-white border-opacity-10" style="backdrop-filter: blur(8px);">
+                            <div class="text-white-50 small mb-1">Avg Rating</div>
+                            <div class="fw-bold fs-5 text-warning"><i class="bi bi-star-fill me-1"></i> {{ avg_rating }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="p-3 bg-white bg-opacity-10 rounded-3 text-center border border-white border-opacity-10" style="backdrop-filter: blur(8px);">
+                            <div class="text-white-50 small mb-1">Hours</div>
+                            <div class="fw-bold fs-6 text-white mt-1">{{ lab.opening_time|time:"H:i" }} - {{ lab.closing_time|time:"H:i" }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manager & Action Bar Footer -->
+            <div class="d-flex gap-3 align-items-center border-top border-white border-opacity-15 pt-3 flex-wrap">
+                {% if lab.manager %}
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width:44px; height:44px;">
+                            {{ lab.manager.username|slice:":1"|upper }}
+                        </div>
+                        <div>
+                            <div class="fw-bold text-white mb-0" style="font-size:0.92rem;">{{ lab.manager.get_full_name|default:lab.manager.username }}</div>
+                            <div class="text-white-50" style="font-size:0.78rem;"><i class="bi bi-person-badge me-1"></i> Lab In-Charge / Supervisor</div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-white-50 small"><i class="bi bi-shield-check me-1"></i> Managed by {{ lab.college.name|default:"College Administration" }}</div>
+                {% endif %}
+                
+                <div class="ms-auto d-flex gap-2">
+                    {% if user.role == 'STUDENT' %}
+                    <a href="{% url 'create_booking' %}?lab={{ lab.id }}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm fw-bold">
+                        <i class="bi bi-door-open-fill me-2"></i> Book This Laboratory
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Key Features Badges Strip -->
+<div class="card border-0 shadow-sm rounded-4 p-3 mb-4" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 px-2">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-award text-primary fs-4"></i>
+            <div>
+                <div class="fw-bold text-dark mb-0" style="font-size: 0.9rem;">Lab Amenities & Infrastructure</div>
+                <div class="text-muted small">Standardized academic facilities available for all verified students & faculty</div>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="badge bg-light text-dark border px-3 py-2 rounded-pill font-monospace"><i class="bi bi-wifi text-primary me-1"></i> High-Speed Wi-Fi</span>
+            <span class="badge bg-light text-dark border px-3 py-2 rounded-pill font-monospace"><i class="bi bi-lightning-charge text-warning me-1"></i> UPS Power Backup</span>
+            <span class="badge bg-light text-dark border px-3 py-2 rounded-pill font-monospace"><i class="bi bi-snow text-info me-1"></i> Climate Controlled</span>
+            <span class="badge bg-light text-dark border px-3 py-2 rounded-pill font-monospace"><i class="bi bi-shield-lock text-danger me-1"></i> 24/7 Safety Monitors</span>
+            <span class="badge bg-light text-dark border px-3 py-2 rounded-pill font-monospace"><i class="bi bi-projector text-success me-1"></i> Smart Projector</span>
+        </div>
+    </div>
+</div>
+
+<!-- Interactive Tabs Section -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+    <!-- Tab Navigation Bar -->
+    <div class="card-header bg-white p-0 border-bottom border-slate-200">
+        <ul class="nav nav-tabs card-header-tabs m-0 border-0 px-3 pt-2" id="labDetailTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active fw-bold py-3 px-4" id="equipment-tab" data-bs-toggle="tab" data-bs-target="#equipment-pane" type="button" role="tab">
+                    <i class="bi bi-cpu me-2 text-primary"></i> Equipment Inventory ({{ equipment_list.count }})
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold py-3 px-4" id="schedule-tab" data-bs-toggle="tab" data-bs-target="#schedule-pane" type="button" role="tab">
+                    <i class="bi bi-clock-history me-2 text-primary"></i> Operating Schedule & Rules
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold py-3 px-4" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews-pane" type="button" role="tab">
+                    <i class="bi bi-star me-2 text-warning"></i> Student Feedback & Ratings ({{ feedbacks.count }})
+                </button>
+            </li>
+        </ul>
+    </div>
+
+    <div class="card-body p-4">
+        <div class="tab-content" id="labDetailTabsContent">
+            <!-- TAB 1: Equipment Inventory -->
+            <div class="tab-pane fade show active" id="equipment-pane" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <div>
+                        <h5 class="fw-bold text-dark mb-0">Registered Equipment Assets</h5>
+                        <p class="text-muted small mb-0">Book individual equipment slots or reserve the entire lab session.</p>
+                    </div>
+                    {% if user.role == 'STUDENT' %}
+                    <a href="{% url 'create_booking' %}?lab={{ lab.id }}" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold">
+                        <i class="bi bi-door-open me-1"></i> Book Entire Lab Slot
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover mb-0 border rounded-3">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Equipment Name & Code</th>
+                                <th>Category</th>
+                                <th>Hourly Rate</th>
+                                <th>Condition</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for eq in equipment_list %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold text-dark fs-6">{{ eq.name }}</div>
+                                        <div class="small text-muted font-monospace"><i class="bi bi-qr-code me-1"></i> Code: {{ eq.asset_code|default:"EQ-STD" }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary-subtle text-secondary border font-monospace px-3 py-1">{{ eq.category }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-dark">₹{{ eq.hourly_rate }}<span class="text-muted small">/hr</span></div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info-subtle text-info border border-info-subtle px-3 py-1 fw-bold">{{ eq.condition }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-status {{ eq.status|lower }}">
+                                            <span class="pulse-dot {% if eq.status == 'AVAILABLE' %}pulse-active{% else %}pulse-warning{% endif %} me-1"></span>
+                                            {{ eq.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if user.role == 'STUDENT' %}
+                                            {% if eq.status == 'AVAILABLE' %}
+                                                <a href="{% url 'create_booking' %}?eq={{ eq.id }}" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm">
+                                                    <i class="bi bi-calendar-plus me-1"></i> Book Equipment
+                                                </a>
+                                            {% else %}
+                                                <button class="btn btn-light text-muted border btn-sm rounded-pill px-3 fw-semibold" disabled>
+                                                    <i class="bi bi-wrench me-1"></i> Offline / In Use
+                                                </button>
+                                            {% endif %}
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-5">
+                                        <i class="bi bi-box-seam fs-2 d-block mb-2 text-muted"></i>
+                                        No individual equipment currently registered in this lab.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 2: Operating Schedule & Rules -->
+            <div class="tab-pane fade" id="schedule-pane" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="p-3 bg-light rounded-4 border">
+                            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-calendar3 text-primary me-2"></i>Weekly Working Hours</h5>
+                            
+                            <div class="list-group list-group-flush rounded-3 border">
+                                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                    <span class="fw-semibold text-dark"><i class="bi bi-check-circle-fill text-success me-2"></i>Monday - Friday</span>
+                                    <span class="badge bg-primary text-white font-monospace fs-6 px-3 py-2">
+                                        {{ lab.opening_time|time:"H:i" }} - {{ lab.closing_time|time:"H:i" }}
+                                    </span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                    <span class="fw-semibold text-dark"><i class="bi bi-clock text-warning me-2"></i>Saturday</span>
+                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle font-monospace fs-6 px-3 py-2">
+                                        09:00 - 13:00 (Half Day)
+                                    </span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                    <span class="fw-semibold text-muted"><i class="bi bi-x-circle text-danger me-2"></i>Sunday & Public Holidays</span>
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 font-monospace">
+                                        Closed
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="p-3 bg-light rounded-4 border">
+                            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-shield-check text-success me-2"></i>Laboratory Access Policy & Guidelines</h5>
+                            
+                            <ul class="list-unstyled mb-0">
+                                <li class="d-flex align-items-start gap-2 mb-3">
+                                    <i class="bi bi-check2-square text-primary fs-5 mt-1"></i>
+                                    <div>
+                                        <div class="fw-bold text-dark">Identity Verification</div>
+                                        <div class="small text-muted">Students must show digital QR booking pass & college identity card before entering.</div>
+                                    </div>
+                                </li>
+                                <li class="d-flex align-items-start gap-2 mb-3">
+                                    <i class="bi bi-check2-square text-primary fs-5 mt-1"></i>
+                                    <div>
+                                        <div class="fw-bold text-dark">Safety Equipment</div>
+                                        <div class="small text-muted">Proper lab coats, safety goggles, or grounded wristbands are mandatory where applicable.</div>
+                                    </div>
+                                </li>
+                                <li class="d-flex align-items-start gap-2">
+                                    <i class="bi bi-check2-square text-primary fs-5 mt-1"></i>
+                                    <div>
+                                        <div class="fw-bold text-dark">Session Check-In & Check-Out</div>
+                                        <div class="small text-muted">Remember to click "Check-In" on your dashboard upon arrival to initiate your slot timer.</div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Student Reviews & Feedbacks -->
+            <div class="tab-pane fade" id="reviews-pane" role="tabpanel">
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="p-4 bg-light rounded-4 text-center border">
+                            <div class="display-4 fw-extrabold text-dark">{{ avg_rating }}</div>
+                            <div class="text-warning fs-5 mb-2">
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-half"></i>
+                            </div>
+                            <div class="text-muted small">Based on verified student reviews</div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-8">
+                        <h5 class="fw-bold text-dark mb-3">Recent Student Feedback</h5>
+                        {% for fb in feedbacks %}
+                            <div class="p-3 bg-light rounded-3 mb-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:32px; height:32px; font-size:0.8rem;">
+                                            {{ fb.student.username|slice:":1"|upper }}
+                                        </div>
+                                        <span class="fw-bold text-dark" style="font-size:0.9rem;">{{ fb.student.first_name|default:fb.student.username }}</span>
+                                    </div>
+                                    <span class="text-warning fw-bold small"><i class="bi bi-star-fill"></i> {{ fb.rating }} / 5.0</span>
+                                </div>
+                                <p class="small text-muted mb-0 ps-4 ms-2">{{ fb.comment|default:"Smooth session experience and working equipment." }}</p>
+                            </div>
+                        {% empty %}
+                            <div class="text-center text-muted py-4 border rounded-3 bg-light">
+                                <i class="bi bi-chat-square-dots fs-2 d-block mb-2"></i>
+                                No feedback recorded yet for this laboratory.
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

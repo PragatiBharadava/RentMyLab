@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CampusLab Connect | Smart Lab Platform{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5.3 & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --sidebar-width: 250px;
+            --topbar-height: 64px;
+            --primary-blue: #2563eb;
+            --primary-hover: #1d4ed8;
+            --accent-cyan: #0891b2;
+            --accent-green: #059669;
+            --accent-amber: #d97706;
+            --danger-red: #dc2626;
+            --dark-navy: #0f172a;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --slate-border: #dee2e6;
+            --bg-light: #eef3f8;
+            --text-main: #0f172a;
+            --text-muted: #526173;
+            --shadow-soft: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            --shadow-hover: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            --radius-lg: 0.5rem;
+            --radius-md: 0.375rem;
+        }
+
+        * {
+            letter-spacing: normal;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                linear-gradient(180deg, rgba(37, 99, 235, 0.035), rgba(255, 255, 255, 0) 280px),
+                var(--bg-light);
+            color: var(--text-main);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        .auth-shell {
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.16), transparent 34rem),
+                radial-gradient(circle at bottom right, rgba(5, 150, 105, 0.12), transparent 32rem),
+                #eef3f8;
+        }
+
+        /* Sidebar Styling */
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: linear-gradient(180deg, #0f172a 0%, #111827 54%, #172033 100%);
+            color: #f8fafc;
+            border-right: none;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-brand {
+            height: var(--topbar-height);
+            display: flex;
+            align-items: center;
+            padding: 0 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .sidebar-brand h5 {
+            margin: 0;
+            font-weight: 600;
+            color: #ffffff;
+            font-size: 1.1rem;
+        }
+
+        .sidebar-nav {
+            padding: 1rem 0.5rem;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .nav-section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #94a3b8;
+            padding: 0.5rem 1rem 0.25rem 1rem;
+        }
+
+        .sidebar-nav .nav-link {
+            color: #cbd5e1;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.2s ease;
+            margin-bottom: 0.15rem;
+        }
+
+        .sidebar-nav .nav-link:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .sidebar-nav .nav-link.active {
+            background: linear-gradient(135deg, #2563eb, #0891b2);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .sidebar-user {
+            padding: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        /* Topbar Styling */
+        #topbar {
+            margin-left: var(--sidebar-width);
+            height: var(--topbar-height);
+            background: #ffffff;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        /* Main Content Wrapper */
+        #main-wrapper {
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+            min-height: calc(100vh - var(--topbar-height));
+        }
+
+        #auth-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        .auth-panel {
+            width: min(100%, 1120px);
+        }
+
+        .auth-brand-panel {
+            min-height: 620px;
+            background:
+                linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(30, 64, 175, 0.9)),
+                url("https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80");
+            background-size: cover;
+            background-position: center;
+            border-radius: var(--radius-lg);
+            color: #fff;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-content-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(216, 224, 234, 0.95);
+            box-shadow: var(--shadow-soft);
+            border-radius: 1.35rem;
+        }
+
+        .page-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.42rem 0.75rem;
+            border-radius: 999px;
+            color: var(--primary-blue);
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        /* Metric & Feature Cards */
+        .card {
+            border: 1px solid var(--slate-border) !important;
+            border-radius: var(--radius-lg) !important;
+            background: var(--surface);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .card-header {
+            border-color: #dee2e6 !important;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            padding: 1rem 1.25rem;
+            border: 1px solid var(--slate-border);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .stat-icon.blue { background: #e9ecef; color: #0d6efd; border: 1px solid #dee2e6; }
+        .stat-icon.green { background: #d1e7dd; color: #198754; border: 1px solid #badbcc; }
+        .stat-icon.amber { background: #fff3cd; color: #ffc107; border: 1px solid #ffecb5; }
+        .stat-icon.purple { background: #e2d9f3; color: #6f42c1; border: 1px solid #d6cbe8; }
+
+        .btn {
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-cyan));
+            border-color: transparent;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover,
+        .btn-primary:focus {
+            background: linear-gradient(135deg, var(--primary-hover), #0e7490);
+            border-color: transparent;
+        }
+
+        .btn-outline-secondary {
+            border-color: #cbd5e1;
+            color: #334155;
+            background: #ffffff;
+        }
+
+        .btn-light {
+            background: #f8fafc;
+            border-color: #e2e8f0;
+        }
+
+        /* High-Contrast Status Pills & Badges */
+        .badge-status {
+            padding: 0.4em 0.85em;
+            border-radius: 50rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            letter-spacing: 0.02em;
+        }
+        .badge-status.warning,
+        .badge-status.inactive {
+            background-color: #fffbeb; color: #b45309; border: 1px solid #fde68a;
+        }
+        .badge-status.success {
+            background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
+        }
+        .badge-status.available, .badge-status.approved, .badge-status.completed, .badge-status.active {
+            background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
+        }
+        .badge-status.pending, .badge-status.scheduled, .badge-status.in_progress {
+            background-color: #fffbeb; color: #b45309; border: 1px solid #fde68a;
+        }
+        .badge-status.maintenance, .badge-status.rejected, .badge-status.cancelled, .badge-status.critical {
+            background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+        }
+
+        /* High-Contrast Tables */
+        .table {
+            color: #212529;
+            font-size: 0.9rem;
+        }
+        .table thead th {
+            background-color: #f8f9fa;
+            color: #495057;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            border-bottom: 1px solid #dee2e6;
+            padding: 0.75rem;
+        }
+        .table tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+            color: #334155;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .table-hover tbody tr:hover {
+            background-color: #f8fbff;
+        }
+
+        /* High-Impact Lab Card & Layout styling */
+        .lab-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            border: 1px solid #dee2e6;
+            overflow: hidden;
+            text-decoration: none;
+            color: #212529;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .lab-card:hover {
+            box-shadow: var(--shadow-hover);
+            color: #212529;
+        }
+
+        .clickable-card {
+            cursor: pointer;
+        }
+
+        .clickable-card:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.32);
+            outline-offset: 4px;
+        }
+
+        .hover-primary:hover {
+            color: var(--primary-blue) !important;
+        }
+
+        .fw-extrabold {
+            font-weight: 700 !important;
+        }
+
+        .border-slate-200 {
+            border-color: #e2e8f0 !important;
+        }
+
+        .text-slate-300 {
+            color: #cbd5e1 !important;
+        }
+
+        .text-success-light {
+            color: #bbf7d0 !important;
+        }
+
+        .bg-purple {
+            background-color: #ede9fe !important;
+        }
+
+        .inset-0 {
+            inset: 0 !important;
+        }
+
+        .min-vh-30 {
+            min-height: 30vh;
+        }
+
+        .section-card {
+            background: var(--surface);
+            border: 1px solid var(--slate-border);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.055);
+        }
+
+        .lab-card-img-wrapper {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+            background: #0f172a;
+        }
+
+        .lab-card-img-wrapper .lab-card-bg {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .lab-card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(33, 37, 41, 0.7) 0%, rgba(33, 37, 41, 0.1) 50%, rgba(0,0,0,0) 100%);
+            z-index: 1;
+        }
+
+        .college-chip {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 50rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            z-index: 2;
+            letter-spacing: 0.02em;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .match-score-pill {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 50rem;
+            font-size: 0.75rem;
+            font-weight: 800;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            z-index: 2;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .status-badge-floating {
+            position: absolute;
+            bottom: 14px;
+            left: 14px;
+            z-index: 2;
+        }
+
+        /* Glowing Pulse Animation */
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            position: relative;
+        }
+        .pulse-dot.pulse-active {
+            background-color: #10b981;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse-green 2s infinite;
+        }
+        .pulse-dot.pulse-warning {
+            background-color: #f59e0b;
+            box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+            animation: pulse-amber 2s infinite;
+        }
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        @keyframes pulse-amber {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+
+        /* Progress Bar Thin */
+        .progress-thin {
+            height: 6px;
+            border-radius: 3px;
+            background-color: #e2e8f0;
+            overflow: hidden;
+        }
+        .progress-thin .progress-bar {
+            border-radius: 3px;
+        }
+
+        /* Line Clamp Helpers */
+        .line-clamp-1 {
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Text Contrast Fixes & Form Control Styling */
+        .text-muted {
+            color: #475569 !important;
+        }
+        .text-dark {
+            color: #0f172a !important;
+        }
+        .form-label {
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+        .form-control, .form-select {
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            font-size: 0.92rem;
+            padding: 0.65rem 0.9rem;
+            border-radius: var(--radius-md);
+            background-color: #ffffff;
+            transition: all 0.2s ease;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            color: #0f172a;
+            background-color: #ffffff;
+        }
+
+        /* Glassmorphic elements */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .tag-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.35rem 0.75rem;
+            border-radius: 50rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .tag-pill:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            #sidebar { margin-left: -270px; }
+            #topbar, #main-wrapper { margin-left: 0; }
+            body.sidebar-open #sidebar { margin-left: 0; }
+            #main-wrapper { padding: 1.25rem; }
+            #topbar { padding: 0 1rem; }
+            .auth-brand-panel { min-height: 280px; }
+        }
+
+        @media (max-width: 575px) {
+            #main-wrapper { padding: 1rem; }
+            .stat-card { padding: 1.1rem; }
+            .table tbody td, .table thead th { padding: 0.8rem; }
+            .btn-group .btn { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% if user.is_authenticated %}app-shell{% else %}auth-shell{% endif %}">
+
+    {% if user.is_authenticated %}
+    <!-- Sidebar -->
+    <aside id="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-cpu-fill text-primary me-2 fs-4"></i>
+            <div>
+                <h5>CampusLab</h5>
+            </div>
+        </div>
+
+        <div class="sidebar-nav">
+            <div class="nav-section-label">Navigation</div>
+                <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' or 'dashboard' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="{% url 'catalog_labs' %}" class="nav-link {% if 'labs' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-door-open-fill"></i>
+                    <span>Laboratories</span>
+                </a>
+
+                <a href="{% url 'catalog_equipment' %}" class="nav-link {% if 'equipment' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-tools"></i>
+                    <span>Equipment Inventory</span>
+                </a>
+
+                {% if user.role == 'STUDENT' %}
+                <a href="{% url 'create_booking' %}" class="nav-link {% if request.resolver_match.url_name == 'create_booking' %}active{% endif %}">
+                    <i class="bi bi-calendar-plus-fill"></i>
+                    <span>Book Lab / Resource</span>
+                </a>
+                {% endif %}
+
+                {% if user.is_super_admin %}
+                    <div class="nav-section-label">Platform Admin</div>
+                    <a href="{% url 'manage_colleges' %}" class="nav-link {% if 'colleges' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="bi bi-buildings-fill"></i>
+                        <span>Manage Colleges</span>
+                    </a>
+                {% endif %}
+
+                {% if user.is_admin %}
+                    <div class="nav-section-label">Management</div>
+                    <a href="{% url 'manage_labs' %}" class="nav-link {% if 'manage_labs' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="bi bi-sliders"></i>
+                        <span>Lab Management</span>
+                    </a>
+                    <a href="{% url 'manage_equipment' %}" class="nav-link {% if 'manage_equipment' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="bi bi-box-seam-fill"></i>
+                        <span>Equipment CRUD</span>
+                    </a>
+                    <a href="{% url 'manage_maintenance' %}" class="nav-link {% if 'maintenance' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="bi bi-wrench-adjustable-circle-fill"></i>
+                        <span>Maintenance Logs</span>
+                    </a>
+                    <a href="{% url 'manage_feedbacks' %}" class="nav-link {% if 'feedbacks' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="bi bi-chat-left-dots-fill"></i>
+                        <span>Student Feedbacks</span>
+                    </a>
+                {% endif %}
+
+                <div class="nav-section-label">Insights</div>
+                {% if user.is_admin %}
+                    <a href="{% url 'analytics' %}" class="nav-link {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        <span>Platform Analytics</span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'student_analytics' %}" class="nav-link {% if request.resolver_match.url_name == 'student_analytics' %}active{% endif %}">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        <span>My Analytics & AI</span>
+                    </a>
+                {% endif %}
+        </div>
+
+        <div class="sidebar-user">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                    <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:36px; height:36px; flex-shrink:0;">
+                        {{ user.username|slice:":1"|upper }}
+                    </div>
+                    <div class="overflow-hidden">
+                        <div class="fw-semibold text-truncate text-white" style="font-size:0.85rem;">{{ user.first_name|default:user.username }}</div>
+                        <div class="text-muted text-truncate" style="font-size:0.72rem;">{{ user.get_role_display }}</div>
+                    </div>
+                </div>
+                <form action="{% url 'logout' %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-link text-muted p-0 ms-1" title="Logout">
+                        <i class="bi bi-box-arrow-right fs-5"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Topbar -->
+    <header id="topbar">
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-light d-lg-none" id="sidebarToggle">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+            <h5 class="mb-0 fw-bold text-dark">{% block page_title %}Dashboard{% endblock %}</h5>
+            {% if user.college %}
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3">
+                    <i class="bi bi-building me-1"></i> {{ user.college.name }}
+                </span>
+            {% elif user.is_super_admin %}
+                <span class="badge bg-dark text-white rounded-pill px-3">
+                    <i class="bi bi-globe me-1"></i> All Colleges
+                </span>
+            {% endif %}
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            <a href="{% url 'notifications' %}" class="btn btn-outline-secondary position-relative btn-sm rounded-circle p-2" title="Notifications">
+                    <i class="bi bi-bell fs-6"></i>
+                    {% if user.notifications.count %}
+                        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+                    {% endif %}
+                </a>
+        </div>
+    </header>
+
+    {% endif %}
+
+    <!-- Main Content -->
+    <main id="{% if user.is_authenticated %}main-wrapper{% else %}auth-wrapper{% endif %}">
+        <div class="{% if not user.is_authenticated %}auth-panel{% endif %}">
+            {% if messages %}
+                <div class="mb-4">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 shadow-sm" role="alert">
+                            <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill text-success{% elif message.tags == 'error' or message.tags == 'danger' %}bi-exclamation-triangle-fill text-danger{% else %}bi-info-circle-fill text-info{% endif %} me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+            document.body.classList.toggle('sidebar-open');
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,336 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Explore Laboratories & Smart Match Engine{% endblock %}
+
+{% block content %}
+<!-- Hero Header Banner -->
+<div class="card border-0 rounded-4 text-white p-4 p-md-5 mb-4 shadow-sm position-relative overflow-hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 40%, #1e3a8a 100%); border: 1px solid rgba(255,255,255,0.12)!important;">
+    <div class="position-absolute end-0 top-0 opacity-10 pe-5 pt-3 d-none d-lg-block pointer-events-none">
+        <i class="bi bi-door-open-fill" style="font-size: 14rem; color: #ffffff;"></i>
+    </div>
+    <div class="row align-items-center position-relative z-1">
+        <div class="col-lg-8">
+            <div class="d-flex align-items-center gap-2 mb-3">
+
+            </div>
+            <h2 class="fw-extrabold mb-2 display-6 text-white" style="font-weight: 800; letter-spacing: -0.5px;">
+                Explore Campus Laboratories & Facilities
+            </h2>
+            <p class="text-white-50 lead mb-4" style="font-size: 1.05rem; max-width: 680px;">
+                Filter by campus, department, specialization, or availability. Our intelligent match engine highlights the ideal laboratory slots for your academic and project requirements.
+            </p>
+            
+            <!-- Quick Summary KPI Pills -->
+            <div class="d-flex flex-wrap gap-3 align-items-center pt-2">
+                <div class="d-flex align-items-center gap-2 bg-white bg-opacity-10 px-3 py-2 rounded-3" style="backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.15);">
+                    <i class="bi bi-door-open text-warning fs-5"></i>
+                    <div>
+                        <div class="fw-bold text-white mb-0" style="font-size: 0.95rem;">{{ suggestions|length }}</div>
+                        <div class="text-white-50" style="font-size: 0.72rem;">Available Labs</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2 bg-white bg-opacity-10 px-3 py-2 rounded-3" style="backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.15);">
+                    <i class="bi bi-buildings text-info fs-5"></i>
+                    <div>
+                        <div class="fw-bold text-white mb-0" style="font-size: 0.95rem;">{{ active_colleges_count|default:"6" }}</div>
+                        <div class="text-white-50" style="font-size: 0.72rem;">Campus Partners</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Interactive Search & Recommendation Filter Console -->
+<div class="card border-0 shadow-sm rounded-4 mb-4" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+    <div class="card-header bg-white p-4 border-bottom border-slate-200">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 class="fw-extrabold text-dark mb-0 d-flex align-items-center gap-2" style="font-weight: 800;">
+                <i class="bi bi-sliders text-primary fs-4"></i> Search & Filter Console
+            </h5>
+            {% if search_query or selected_college or selected_dept or selected_type or selected_priority %}
+                <a href="{% url 'catalog_labs' %}" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold">
+                    <i class="bi bi-x-circle me-1"></i> Reset Filters
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card-body p-4">
+        <form method="get" id="labFilterForm" class="row g-3">
+            <!-- Search Query -->
+            <div class="col-md-6 col-lg-3">
+                <label class="form-label fw-bold text-dark mb-1">
+                    <i class="bi bi-search text-primary me-1"></i> Search Keyword
+                </label>
+                <div class="input-group">
+                    <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Lab name, location, topic..." id="searchInput">
+                    {% if search_query %}
+                        <a href="{% url 'catalog_labs' %}?college={{ selected_college }}&dept={{ selected_dept }}&type={{ selected_type }}&priority={{ selected_priority }}" class="btn btn-outline-secondary" title="Clear Search">
+                            <i class="bi bi-x"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- College Campus -->
+            <div class="col-md-6 col-lg-3">
+                <label class="form-label fw-bold text-dark mb-1">
+                    <i class="bi bi-building text-primary me-1"></i> College Campus
+                </label>
+                <select name="college" class="form-select fw-semibold" onchange="this.form.submit()">
+                    <option value="">All Campuses & Colleges</option>
+                    {% for c in colleges %}
+                        <option value="{{ c.id }}" {% if selected_college == c.id|stringformat:"s" %}selected{% endif %}>
+                            {{ c.name }} ({{ c.code }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Department -->
+            <div class="col-md-6 col-lg-2">
+                <label class="form-label fw-bold text-dark mb-1">
+                    <i class="bi bi-journal-bookmark text-primary me-1"></i> Department
+                </label>
+                <select name="dept" id="deptSelectCatalog" class="form-select fw-semibold" onchange="this.form.submit()">
+                    <option value="">All Departments</option>
+                    {% for d in departments %}
+                        <option value="{{ d }}" {% if selected_dept == d %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Lab Specialization -->
+            <div class="col-md-6 col-lg-2">
+                <label class="form-label fw-bold text-dark mb-1">
+                    <i class="bi bi-cpu text-primary me-1"></i> Specialization
+                </label>
+                <select name="type" id="typeSelectCatalog" class="form-select fw-semibold" onchange="this.form.submit()">
+                    <option value="">All Types</option>
+                    {% for t in lab_types %}
+                        <option value="{{ t }}" {% if selected_type == t %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Priority Focus -->
+            <div class="col-md-6 col-lg-2">
+                <label class="form-label fw-bold text-dark mb-1">
+                    <i class="bi bi-trophy text-primary me-1"></i> Match Focus
+                </label>
+                <select name="priority" class="form-select fw-semibold" onchange="this.form.submit()">
+                    <option value="">Default Match</option>
+                    <option value="dept" {% if selected_priority == 'dept' %}selected{% endif %}>Dept Match</option>
+                    <option value="availability" {% if selected_priority == 'availability' %}selected{% endif %}>Free Equipment</option>
+                    <option value="crowd" {% if selected_priority == 'crowd' %}selected{% endif %}>Low Crowd</option>
+                    <option value="rating" {% if selected_priority == 'rating' %}selected{% endif %}>Top Rated</option>
+                </select>
+            </div>
+
+            <div class="col-12 d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
+                <!-- Department Quick Filter Chips -->
+                <div class="d-flex flex-wrap align-items-center gap-1">
+                    <span class="text-muted small fw-bold me-1">Quick Dept:</span>
+                    <a href="{% url 'catalog_labs' %}?q={{ search_query }}&college={{ selected_college }}&type={{ selected_type }}" 
+                       class="badge {% if not selected_dept %}bg-primary text-white{% else %}bg-light text-dark border{% endif %} rounded-pill px-3 py-2 text-decoration-none fw-semibold" style="font-size:0.78rem;">
+                        All
+                    </a>
+                    {% for d in departments %}
+                        <a href="{% url 'catalog_labs' %}?q={{ search_query }}&college={{ selected_college }}&dept={{ d }}&type={{ selected_type }}" 
+                           class="badge {% if selected_dept == d %}bg-primary text-white{% else %}bg-light text-dark border{% endif %} rounded-pill px-3 py-2 text-decoration-none fw-semibold" style="font-size:0.78rem;">
+                            {{ d }}
+                        </a>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                    <i class="bi bi-filter me-1"></i> Apply Filters
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Results Toolbar Header -->
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+        <h5 class="fw-bold text-dark mb-0">
+            Laboratories Catalog 
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill ms-2 font-monospace px-3" style="font-size: 0.82rem;">
+                {{ suggestions|length }} Found
+            </span>
+        </h5>
+        {% if search_query or selected_college or selected_dept or selected_type %}
+            <div class="small text-muted mt-1">
+                Filtered by: 
+                {% if search_query %}<span class="badge bg-secondary text-white font-monospace">"{{ search_query }}"</span>{% endif %}
+                {% if selected_dept %}<span class="badge bg-info text-dark font-monospace">{{ selected_dept }}</span>{% endif %}
+                {% if selected_type %}<span class="badge bg-purple text-dark border font-monospace">{{ selected_type }}</span>{% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- View Mode Switcher JS Controls -->
+    <div class="d-flex align-items-center gap-2">
+        <span class="text-muted small fw-semibold d-none d-sm-inline">View:</span>
+        <div class="btn-group rounded-pill p-1 bg-white border" role="group">
+            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold" id="gridViewBtn" onclick="switchView('grid')">
+                <i class="bi bi-grid-fill me-1"></i> Grid
+            </button>
+            <button type="button" class="btn btn-sm btn-light text-dark rounded-pill px-3 fw-semibold" id="listViewBtn" onclick="switchView('list')">
+                <i class="bi bi-list-task me-1"></i> List
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Laboratories Grid Container -->
+<div id="labsContainer" class="row g-4">
+    {% for item in suggestions %}
+        <div class="col-md-6 col-lg-4 lab-item-col" data-name="{{ item.lab.name|lower }}" data-score="{{ item.score }}">
+            <div class="lab-card clickable-card h-100" role="link" tabindex="0" onclick="window.location.href='{% url 'lab_detail' item.lab.id %}'" onkeydown="if(event.key === 'Enter'){ window.location.href='{% url 'lab_detail' item.lab.id %}'; }">
+                <!-- Lab Image with Zoom Animation, College Chip & Pulse Badge -->
+                <div class="lab-card-img-wrapper">
+                    <div class="lab-card-bg" style="background-image: url('{{ item.lab.image_url|default:"https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=700&q=80" }}');"></div>
+                    <div class="lab-card-overlay"></div>
+                    
+                    <!-- Frosted Glass College Chip -->
+                    <span class="college-chip">
+                        <i class="bi bi-building"></i> {{ item.lab.college.code|default:"Campus" }}
+                    </span>
+
+                    <!-- Floating Status Badge -->
+                    <span class="status-badge-floating">
+                        <span class="badge bg-white text-dark shadow-sm border rounded-pill px-3 py-1 fw-bold" style="font-size:0.75rem;">
+                            <span class="pulse-dot {% if item.lab.status == 'ACTIVE' %}pulse-active{% else %}pulse-warning{% endif %} me-1"></span>
+                            {{ item.lab.status }}
+                        </span>
+                    </span>
+                </div>
+
+                <!-- Lab Details Content -->
+                <div class="p-4 d-flex flex-column flex-grow-1">
+                    <!-- Title & Department Pills -->
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <h5 class="fw-bold text-dark mb-1 line-clamp-1" title="{{ item.lab.name }}">{{ item.lab.name }}</h5>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1 mt-1">
+                            <span class="badge bg-primary text-white fw-bold font-monospace" style="font-size: 0.7rem;">{{ item.lab.department }}</span>
+                            <span class="badge bg-secondary-subtle text-secondary border font-monospace" style="font-size: 0.7rem;">{{ item.lab.lab_type }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Description Snippet -->
+                    <p class="text-muted small mb-3 line-clamp-2" style="font-size:0.85rem; line-height: 1.45;">
+                        {{ item.lab.description|default:"State-of-the-art academic & research laboratory equipped for practical sessions, experiments, and advanced simulations." }}
+                    </p>
+
+                    <!-- Available Equipment Bar & Rating -->
+                    <div class="mb-3 p-3 bg-light rounded-3 border">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-bold text-dark">
+                                <i class="bi bi-tools text-primary me-1"></i> Equipment Availability
+                            </span>
+                            <span class="small fw-extrabold text-primary font-monospace">
+                                {{ item.available_eq }} / {{ item.total_eq }} Avail
+                            </span>
+                        </div>
+                        <!-- Visual Progress Bar -->
+                        <div class="progress-thin mb-2">
+                            {% with percent=item.available_eq|default:0 %}
+                                <div class="progress-bar {% if percent > 0 %}bg-success{% else %}bg-danger{% endif %}" role="progressbar" style="width: {% if item.total_eq > 0 %}{% widthratio item.available_eq item.total_eq 100 %}{% else %}0{% endif %}%;"></div>
+                            {% endwith %}
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center text-muted small" style="font-size: 0.78rem;">
+                            <span><i class="bi bi-people-fill me-1 text-info"></i> Cap: {{ item.lab.capacity }} seats</span>
+                            <span class="text-warning fw-bold"><i class="bi bi-star-fill me-1"></i> {{ item.avg_rating }} / 5.0</span>
+                        </div>
+                    </div>
+
+                    <!-- Recommendation Highlights / Factors -->
+                    {% if item.breakdown %}
+                        <div class="mb-3">
+                            <span class="d-block text-muted text-uppercase font-monospace mb-1" style="font-size: 0.65rem; font-weight: 800; letter-spacing: 0.05em;">Lab Highlights</span>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for tag in item.breakdown %}
+                                    <span class="badge {% if tag.type == 'positive' %}bg-success-subtle text-success border border-success-subtle{% else %}bg-danger-subtle text-danger border border-danger-subtle{% endif %}" style="font-size:0.68rem; font-weight: 600;">
+                                        {{ tag.factor }}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Location & Operating Slot -->
+                    <div class="mt-auto pt-3 border-top">
+                        <div class="d-flex justify-content-between align-items-center text-muted small mb-3" style="font-size:0.8rem;">
+                            <span class="text-truncate me-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ item.lab.location }}</span>
+                            <span class="fw-semibold text-dark text-nowrap"><i class="bi bi-clock-history text-primary me-1"></i> {{ item.suggested_slot }}</span>
+                        </div>
+
+                        <!-- Card CTA Actions -->
+                        <div class="d-flex gap-2">
+                            {% if user.role == 'STUDENT' %}
+                            <a href="{% url 'create_booking' %}?lab={{ item.lab.id }}" class="btn btn-primary btn-sm rounded-pill w-100 fw-bold shadow-sm" style="padding: 0.55rem 0.85rem;" onclick="event.stopPropagation();">
+                                <i class="bi bi-door-open-fill me-1"></i> Book Lab
+                            </a>
+                            {% endif %}
+                            <a href="{% url 'lab_detail' item.lab.id %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-bold" style="padding: 0.55rem 0.85rem;" title="View Laboratory Details" onclick="event.stopPropagation();">
+                                Details <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 text-center py-5 px-4" style="background: #ffffff; border: 1px solid #cbd5e1!important;">
+                <div class="py-4">
+                    <div class="avatar bg-primary-subtle text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 72px; height: 72px;">
+                        <i class="bi bi-search fs-1"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark mb-2">No laboratories match your exact search or filter criteria.</h4>
+                    <p class="text-muted mb-4" style="max-width: 500px; margin: 0 auto;">
+                        Try resetting your search query, or selecting "All Campuses" and "All Departments" to explore all available lab spaces.
+                    </p>
+                    <a href="{% url 'catalog_labs' %}" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset All Filters
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{% include 'components/pagination.html' with page_obj=suggestions %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function switchView(mode) {
+        const container = document.getElementById('labsContainer');
+        const gridBtn = document.getElementById('gridViewBtn');
+        const listBtn = document.getElementById('listViewBtn');
+        const cols = container.querySelectorAll('.lab-item-col');
+
+        if (mode === 'list') {
+            gridBtn.className = 'btn btn-sm btn-light text-dark rounded-pill px-3 fw-semibold';
+            listBtn.className = 'btn btn-sm btn-primary rounded-pill px-3 fw-bold';
+            cols.forEach(col => {
+                col.className = 'col-12 lab-item-col';
+            });
+        } else {
+            gridBtn.className = 'btn btn-sm btn-primary rounded-pill px-3 fw-bold';
+            listBtn.className = 'btn btn-sm btn-light text-dark rounded-pill px-3 fw-semibold';
+            cols.forEach(col => {
+                col.className = 'col-md-6 col-lg-4 lab-item-col';
+            });
+        }
+    }
+</script>
+{% endblock %}
