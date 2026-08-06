@@ -48,7 +48,7 @@ def get_scoped_labs(user):
         return Laboratory.objects.filter(manager=user)
     elif user.college:
         return Laboratory.objects.filter(college=user.college)
-    return Laboratory.objects.all()
+    return Laboratory.objects.none()
 
 def get_scoped_equipment(user):
     labs = get_scoped_labs(user)
@@ -63,7 +63,7 @@ def get_scoped_bookings(user):
         return Booking.objects.filter(laboratory__manager=user)
     elif user.is_student():
         return Booking.objects.filter(student=user)
-    return Booking.objects.all()
+    return Booking.objects.none()
 
 def get_scoped_maintenance(user):
     if user.is_super_admin():
@@ -72,4 +72,4 @@ def get_scoped_maintenance(user):
         return Maintenance.objects.filter(equipment__laboratory__college=user.college)
     elif user.is_lab_manager():
         return Maintenance.objects.filter(equipment__laboratory__manager=user)
-    return Maintenance.objects.all()
+    return Maintenance.objects.none()

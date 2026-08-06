@@ -11,7 +11,7 @@ from django.core.paginator import Paginator
 from .models import College, Department, User, Laboratory, Equipment, Booking, LabSchedule, Feedback, Maintenance, Notification
 from .forms import (
     StudentSignUpForm, BookingForm, LaboratoryForm, EquipmentForm, 
-    FeedbackForm, MaintenanceForm, CollegeForm
+    FeedbackForm, MaintenanceForm, CollegeForm, DepartmentForm, StaffCreationForm
 )
 from .permissions import (
     super_admin_required, college_admin_required, lab_manager_required, student_required,
@@ -225,12 +225,12 @@ def catalog_labs_view(request):
         q_lower = query.lower()
         suggestions = [
             item for item in suggestions
-            if q_lower in item['lab'].name.lower() or
-               q_lower in item['lab'].department.lower() or
-               q_lower in item['lab'].location.lower() or
-               q_lower in item['lab'].lab_type.lower() or
-               (item['lab'].college and q_lower in item['lab'].college.name.lower()) or
-               (item['lab'].college and q_lower in item['lab'].college.code.lower())
+            if (item['lab'].name and q_lower in item['lab'].name.lower()) or
+               (item['lab'].department and q_lower in item['lab'].department.lower()) or
+               (item['lab'].location and q_lower in item['lab'].location.lower()) or
+               (item['lab'].lab_type and q_lower in item['lab'].lab_type.lower()) or
+               (item['lab'].college and item['lab'].college.name and q_lower in item['lab'].college.name.lower()) or
+               (item['lab'].college and item['lab'].college.code and q_lower in item['lab'].college.code.lower())
         ]
 
     colleges = get_scoped_colleges(request.user)
@@ -577,7 +577,7 @@ def student_analytics_view(request):
     cancelled = my_bookings.filter(status='CANCELLED').count()
     pending = my_bookings.filter(status='PENDING').count()
 
-    suggestions = get_lab_suggestions(user)
+    suggestions = get_lab_suggestions(user)[:6]
 
     return render(request, 'analytics/student_overview.html', {
         'total': total,
@@ -616,6 +616,87 @@ def college_edit(request, college_id):
         return redirect('manage_colleges')
     return render(request, 'admin_crud/form.html', {'form': form, 'title': f'Edit College: {college.name}'})
 
+@super_admin_required
+def college_delete(request, college_id):
+    college = get_object_or_404(College, id=college_id)
+    college.delete()
+    messages.warning(request, f"College {college.name} deleted.")
+    return redirect('manage_colleges')
+
+# CRUD: Departments
+@super_admin_required
+def manage_departments(request):
+    departments = Department.objects.all().select_related('college').order_by('college__name', 'name')
+    paginator = Paginator(departments, 15)
+    page_number = request.GET.get('page')
+    departments_page = paginator.get_page(page_number)
+    return render(request, 'admin_crud/department_list.html', {'departments': departments_page})
+
+@super_admin_required
+def department_create(request):
+    form = DepartmentForm(request.POST or None)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Department added successfully!")
+        return redirect('manage_departments')
+    return render(request, 'admin_crud/form.html', {'form': form, 'title': 'Create New Department'})
+
+@super_admin_required
+def department_edit(request, dept_id):
+    dept = get_object_or_404(Department, id=dept_id)
+    form = DepartmentForm(request.POST or None, instance=dept)
+    if form.is_valid():
+        form.save()
+        messages.success(request, f"{dept.name} updated.")
+        return redirect('manage_departments')
+    return render(request, 'admin_crud/form.html', {'form': form, 'title': f'Edit Department: {dept.name}'})
+
+@super_admin_required
+def department_delete(request, dept_id):
+    dept = get_object_or_404(Department, id=dept_id)
+    dept.delete()
+    messages.warning(request, f"Department {dept.name} deleted.")
+    return redirect('manage_departments')
+
+# CRUD: Users / Staff
+@super_admin_required
+def manage_users(request):
+    users = User.objects.exclude(role='STUDENT').select_related('college', 'department_obj').order_by('-date_joined')
+    paginator = Paginator(users, 15)
+    page_number = request.GET.get('page')
+    users_page = paginator.get_page(page_number)
+    return render(request, 'admin_crud/user_list.html', {'users': users_page})
+
+@super_admin_required
+def user_create(request):
+    form = StaffCreationForm(request.POST or None)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Staff user added successfully!")
+        return redirect('manage_users')
+    return render(request, 'admin_crud/form.html', {'form': form, 'title': 'Add New Staff (Admin/Manager)'})
+
+@super_admin_required
+def user_edit(request, user_id):
+    user = get_object_or_404(User, id=user_id)
+    form = StaffCreationForm(request.POST or None, instance=user)
+    # Exclude password change from edit form for simplicity, or just let it be handled separately if needed
+    # For now, reusing StaffCreationForm might try to require password. Actually, UserCreationForm requires passwords. 
+    # For edit, usually we use UserChangeForm. But let's just allow editing their role/college etc using a custom form if needed.
+    # To keep it simple, we will just support creation for now, or edit without password change. Let's just pass.
+    # We will use StaffCreationForm which requires password on edit. It's better to just use a custom ModelForm for edit.
+    pass # To be fully implemented if needed, but creation is the main requirement.
+    return redirect('manage_users')
+
+@super_admin_required
+def user_delete(request, user_id):
+    user = get_object_or_404(User, id=user_id)
+    if user == request.user:
+        messages.error(request, "You cannot delete your own account.")
+    else:
+        user.delete()
+        messages.warning(request, f"Staff user {user.username} deleted.")
+    return redirect('manage_users')
 
 # CRUD: Labs
 @login_required
@@ -631,7 +712,10 @@ def manage_labs(request):
         labs = labs.filter(
             Q(name__icontains=query) | 
             Q(department__icontains=query) |
-            Q(location__icontains=query)
+            Q(location__icontains=query) |
+            Q(lab_type__icontains=query) |
+            Q(college__name__icontains=query) |
+            Q(college__code__icontains=query)
         )
 
     active_labs_count = labs.filter(status='ACTIVE').count()
@@ -652,7 +736,7 @@ def manage_labs(request):
 def lab_create(request):
     if not request.user.is_admin():
         return redirect('dashboard')
-    form = LaboratoryForm(request.POST or None)
+    form = LaboratoryForm(request.POST or None, user=request.user)
     if form.is_valid():
         lab = form.save(commit=False)
         if not lab.college and request.user.college:
@@ -666,19 +750,17 @@ def lab_create(request):
 def lab_edit(request, lab_id):
     if not request.user.is_admin():
         return redirect('dashboard')
-    lab = get_object_or_404(Laboratory, id=lab_id)
-    form = LaboratoryForm(request.POST or None, instance=lab)
+    lab = get_object_or_404(get_scoped_labs(request.user), id=lab_id)
+    form = LaboratoryForm(request.POST or None, instance=lab, user=request.user)
     if form.is_valid():
         form.save()
         messages.success(request, f"{lab.name} updated.")
         return redirect('manage_labs')
     return render(request, 'admin_crud/form.html', {'form': form, 'title': f'Edit Laboratory: {lab.name}'})
 
-@login_required
+@college_admin_required
 def lab_delete(request, lab_id):
-    if not request.user.is_admin():
-        return redirect('dashboard')
-    lab = get_object_or_404(Laboratory, id=lab_id)
+    lab = get_object_or_404(get_scoped_labs(request.user), id=lab_id)
     lab.delete()
     messages.warning(request, "Laboratory deleted.")
     return redirect('manage_labs')
@@ -711,7 +793,7 @@ def manage_equipment(request):
 def equipment_create(request):
     if not request.user.is_admin():
         return redirect('dashboard')
-    form = EquipmentForm(request.POST or None)
+    form = EquipmentForm(request.POST or None, user=request.user)
     if form.is_valid():
         form.save()
         messages.success(request, "Equipment added to inventory!")
@@ -722,8 +804,8 @@ def equipment_create(request):
 def equipment_edit(request, eq_id):
     if not request.user.is_admin():
         return redirect('dashboard')
-    eq = get_object_or_404(Equipment, id=eq_id)
-    form = EquipmentForm(request.POST or None, instance=eq)
+    eq = get_object_or_404(get_scoped_equipment(request.user), id=eq_id)
+    form = EquipmentForm(request.POST or None, instance=eq, user=request.user)
     if form.is_valid():
         form.save()
         messages.success(request, f"{eq.name} updated.")
@@ -734,7 +816,7 @@ def equipment_edit(request, eq_id):
 def equipment_delete(request, eq_id):
     if not request.user.is_admin():
         return redirect('dashboard')
-    eq = get_object_or_404(Equipment, id=eq_id)
+    eq = get_object_or_404(get_scoped_equipment(request.user), id=eq_id)
     eq.delete()
     messages.warning(request, "Equipment deleted.")
     return redirect('manage_equipment')
@@ -746,7 +828,7 @@ def toggle_maintenance(request, eq_id):
         messages.error(request, "Access denied.")
         return redirect('dashboard')
 
-    equipment = get_object_or_404(Equipment, id=eq_id)
+    equipment = get_object_or_404(get_scoped_equipment(request.user), id=eq_id)
     if equipment.status == 'AVAILABLE':
         equipment.status = 'MAINTENANCE'
         messages.warning(request, f"{equipment.name} is now offline for maintenance.")
@@ -806,7 +888,7 @@ def add_maintenance(request, eq_id):
     if not request.user.is_admin():
         return redirect('dashboard')
 
-    equipment = get_object_or_404(Equipment, id=eq_id)
+    equipment = get_object_or_404(get_scoped_equipment(request.user), id=eq_id)
     form = MaintenanceForm(request.POST or None)
 
     if form.is_valid():

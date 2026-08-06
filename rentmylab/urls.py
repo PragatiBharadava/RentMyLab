@@ -37,6 +37,19 @@ urlpatterns = [
     path('admin-panel/colleges/', views.manage_colleges, name='manage_colleges'),
     path('admin-panel/colleges/add/', views.college_create, name='college_create'),
     path('admin-panel/colleges/edit/<int:college_id>/', views.college_edit, name='college_edit'),
+    path('admin-panel/colleges/delete/<int:college_id>/', views.college_delete, name='college_delete'),
+
+    # CRUD: Departments
+    path('admin-panel/departments/', views.manage_departments, name='manage_departments'),
+    path('admin-panel/departments/add/', views.department_create, name='department_create'),
+    path('admin-panel/departments/edit/<int:dept_id>/', views.department_edit, name='department_edit'),
+    path('admin-panel/departments/delete/<int:dept_id>/', views.department_delete, name='department_delete'),
+
+    # CRUD: Users
+    path('admin-panel/users/', views.manage_users, name='manage_users'),
+    path('admin-panel/users/add/', views.user_create, name='user_create'),
+    path('admin-panel/users/edit/<int:user_id>/', views.user_edit, name='user_edit'),
+    path('admin-panel/users/delete/<int:user_id>/', views.user_delete, name='user_delete'),
 
     # CRUD: Labs
     path('admin-panel/labs/', views.manage_labs, name='manage_labs'),

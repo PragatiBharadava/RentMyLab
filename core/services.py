@@ -11,6 +11,7 @@ def get_lab_suggestions(student=None, college_id=None, department=None, lab_type
     Explainable Lab & Slot Recommendation Scoring (PDA Section 7):
     Supports both user profile defaults and dynamic user field inputs (college, department, lab_type, priority).
     Factors:
+    - Home Campus Match: +40
     - Department Match: +30
     - Slot Availability: +25
     - Low Crowd: +20
@@ -20,10 +21,8 @@ def get_lab_suggestions(student=None, college_id=None, department=None, lab_type
     """
     labs = Laboratory.objects.all()
 
-    # Filter by college if specified or if user belongs to a college
-    if student and student.college and not student.is_super_admin():
-        labs = labs.filter(college=student.college)
-    elif college_id:
+    # Filter by college if specified via search/URL parameters
+    if college_id:
         labs = labs.filter(college_id=college_id)
 
     if lab_type:
@@ -39,6 +38,11 @@ def get_lab_suggestions(student=None, college_id=None, department=None, lab_type
     for lab in labs:
         score = 50 # Base score
         breakdown = []
+
+        # 0. Home Campus Match (+40)
+        if student and student.college_id == lab.college_id:
+            score += 40
+            breakdown.append({'factor': 'Home Campus', 'points': '+40', 'type': 'positive'})
 
         # 1. Department match (+30)
         if target_dept and (target_dept.lower() in lab.department.lower() or lab.department.lower() in target_dept.lower()):
@@ -92,6 +96,7 @@ def get_lab_suggestions(student=None, college_id=None, department=None, lab_type
         suggestions.append({
             'lab': lab,
             'score': final_score,
+            'raw_score': score,
             'avg_rating': round(avg_rating, 1),
             'available_eq': avail_eq,
             'total_eq': total_eq,
@@ -99,8 +104,8 @@ def get_lab_suggestions(student=None, college_id=None, department=None, lab_type
             'suggested_slot': f"{lab.opening_time.strftime('%I:%M %p')} - {lab.closing_time.strftime('%I:%M %p')}"
         })
 
-    # Limit to top 6 recommendations to avoid overwhelming the UI
-    return sorted(suggestions, key=lambda x: x['score'], reverse=True)[:6]
+    # Return all suggestions sorted by uncapped raw score; caller can limit if needed
+    return sorted(suggestions, key=lambda x: x['raw_score'], reverse=True)
 
 
 def get_analytics_data(user=None, college_id=None):

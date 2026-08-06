@@ -23,6 +23,48 @@ class StudentSignUpForm(UserCreationForm):
             user.save()
         return user
 
+class StaffCreationForm(UserCreationForm):
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ('username', 'email', 'first_name', 'last_name', 'role', 'college', 'department_obj')
+        widgets = {
+            'username': forms.TextInput(attrs={'class': 'form-control'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control'}),
+            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'role': forms.Select(attrs={'class': 'form-select'}),
+            'college': forms.Select(attrs={'class': 'form-select'}),
+            'department_obj': forms.Select(attrs={'class': 'form-select'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['role'].choices = [
+            ('COLLEGE_ADMIN', 'College Admin'),
+            ('LAB_MANAGER', 'Lab Manager / In-Charge (Faculty)'),
+        ]
+
+    def clean(self):
+        cleaned_data = super().clean()
+        role = cleaned_data.get('role')
+        college = cleaned_data.get('college')
+        
+        if role in ['COLLEGE_ADMIN', 'LAB_MANAGER'] and not college:
+            self.add_error('college', 'You must select a College for this staff role.')
+        
+        return cleaned_data
+
+class DepartmentForm(forms.ModelForm):
+    class Meta:
+        model = Department
+        fields = ['college', 'name', 'head_name', 'contact_email']
+        widgets = {
+            'college': forms.Select(attrs={'class': 'form-select'}),
+            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g., Computer Science'}),
+            'head_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g., Dr. Smith'}),
+            'contact_email': forms.EmailInput(attrs={'class': 'form-control'}),
+        }
+
 
 class BookingForm(forms.ModelForm):
     class Meta:
@@ -130,6 +172,15 @@ class LaboratoryForm(forms.ModelForm):
             'hourly_rate': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
         }
 
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if user:
+            from .permissions import get_scoped_colleges
+            from .models import User
+            self.fields['college'].queryset = get_scoped_colleges(user)
+            if not user.is_super_admin() and user.college:
+                self.fields['manager'].queryset = User.objects.filter(role='LAB_MANAGER', college=user.college)
+
 
 class EquipmentForm(forms.ModelForm):
     class Meta:
@@ -150,6 +201,12 @@ class EquipmentForm(forms.ModelForm):
             'image_url': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'https://... image URL'}),
             'hourly_rate': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
         }
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if user:
+            from .permissions import get_scoped_labs
+            self.fields['laboratory'].queryset = get_scoped_labs(user)
 
 
 class FeedbackForm(forms.ModelForm):
